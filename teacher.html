@@ -77,8 +77,8 @@
     padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card-2);
   }
   .toolbar .spacer{flex:1}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stats.has-roster .stat:last-child{grid-column:span 2}}
   .stat{background:var(--card-2);border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
   .stat .v{font-size:clamp(19px,3.4vw,26px);font-weight:900;color:var(--teal-dark)}
   .stat .l{font-size:13px;font-weight:900;color:var(--ink-soft);margin-top:2px}
@@ -91,6 +91,34 @@
   }
   .class-filter button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
   .class-filter .cf-count{font-size:13px;font-weight:800;opacity:.85;margin-left:4px}
+  /* ---------- class sizes & full-class roster ---------- */
+  .class-sizes{margin-top:16px;background:var(--card-2);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+  .cs-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+  .cs-head strong{font-size:15.5px;font-weight:900}
+  .cs-head span{font-size:13.5px;font-weight:700;color:var(--ink-soft);line-height:1.6}
+  .cs-fields{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .cs-field{display:flex;align-items:center;gap:7px;font-weight:900;font-size:15px}
+  .cs-field input{
+    width:72px;font-family:inherit;font-size:16px;font-weight:900;text-align:center;
+    padding:9px 6px;border:2px solid var(--line);border-radius:12px;
+    background:var(--card);color:var(--ink);
+  }
+  .cs-field .unit{font-size:13.5px;color:var(--ink-soft)}
+  .cs-sync{margin:10px 0 0;font-size:13.5px;font-weight:800;color:var(--ink-soft);line-height:1.6}
+  .cs-sync:empty{display:none}
+  .cs-sync.bad{color:var(--red)}
+  .roster-box{margin-top:14px;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card-2)}
+  .roster-box p{margin:0;font-weight:800;line-height:1.7;font-size:15px}
+  .roster-box .played-n{color:var(--green);font-weight:900}
+  .roster-box .notplayed-n{color:var(--red);font-weight:900}
+  .unplayed-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .unplayed-chips span{
+    border:1.5px solid var(--red);color:var(--red);border-radius:999px;
+    padding:2px 11px;font-size:13.5px;font-weight:900;background:var(--card);
+  }
+  .tag.played{background:rgba(46,158,91,.16);color:var(--green)}
+  .tag.notplayed{background:rgba(201,58,48,.13);color:var(--red)}
+  tr.notplayed-row td{color:var(--ink-soft)}
   .status{margin:14px 2px 0;font-weight:800;color:var(--ink-soft);line-height:1.6;font-size:14.5px}
   .status.bad{color:var(--red)}
   /* ---------- tabs ---------- */
@@ -194,8 +222,23 @@
         <button type="button" data-class="5D" aria-pressed="false">5D 班<span class="cf-count" id="cf-count-5D"></span></button>
       </div>
 
-      <div class="stats">
+      <section class="class-sizes" aria-label="設定每班人數">
+        <div class="cs-head">
+          <strong>每班人數</strong>
+          <span>各班人數不同，請分別輸入。設定後選擇該班，即可列出全班學號，查看誰已玩、誰未玩。設定儲存於 Firestore，老師登入後在任何裝置都會自動同步載入。</span>
+        </div>
+        <div class="cs-fields">
+          <label class="cs-field">5A 班<input class="size-input" id="size-5A" data-class="5A" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5A 班人數"><span class="unit">人</span></label>
+          <label class="cs-field">5B 班<input class="size-input" id="size-5B" data-class="5B" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5B 班人數"><span class="unit">人</span></label>
+          <label class="cs-field">5C 班<input class="size-input" id="size-5C" data-class="5C" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5C 班人數"><span class="unit">人</span></label>
+          <label class="cs-field">5D 班<input class="size-input" id="size-5D" data-class="5D" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5D 班人數"><span class="unit">人</span></label>
+        </div>
+        <p class="cs-sync" id="cs-sync" role="status"></p>
+      </section>
+
+      <div class="stats" id="stats">
         <div class="stat"><div class="v" id="stat-students">—</div><div class="l" id="stat-students-label">學生人數</div></div>
+        <div class="stat hidden" id="stat-notplayed-wrap"><div class="v" id="stat-notplayed">—</div><div class="l" id="stat-notplayed-label">未玩人數</div></div>
         <div class="stat"><div class="v" id="stat-plays">—</div><div class="l" id="stat-plays-label">遊玩總次數</div></div>
         <div class="stat"><div class="v" id="stat-time">—</div><div class="l" id="stat-time-label">總遊玩時數</div></div>
         <div class="stat"><div class="v" id="stat-wins">—</div><div class="l" id="stat-wins-label">通關總次數</div></div>
@@ -208,12 +251,13 @@
         <button type="button" id="tab-sessions" aria-pressed="false">逐次紀錄</button>
       </div>
 
+      <div id="roster-summary"></div>
       <div id="view-overview"></div>
       <div id="view-sessions" class="hidden"></div>
     </section>
 
     <footer>
-      <p>紀錄由學生完成一局單人遊戲時自動寫入，中途退出而未完成的一局不會記錄。匯出的檔案為 CSV 格式，可直接以 Excel 開啟，中文不會出現亂碼；匯出內容會跟隨上方的班別與編號篩選。</p>
+      <p>紀錄由學生完成一局單人遊戲時自動寫入，中途退出而未完成的一局不會記錄。匯出的檔案為 CSV 格式，可直接以 Excel 開啟，中文不會出現亂碼；匯出內容會跟隨上方的班別與編號篩選。已設定人數的班別，匯出的全班名單會同時包括已玩與未玩的學生；尚未設定人數的班別只會列出已玩的學生。</p>
       <p><a id="back-link" href="./index.html">返回遊戲主頁</a></p>
     </footer>
   </main>
@@ -276,6 +320,7 @@
     $("gate").classList.add("hidden");
     $("main").classList.remove("hidden");
     loadSessions();
+    loadClassSizes();
   }
   var auth0 = fbAuth();
   if(auth0){
@@ -329,6 +374,122 @@
   var LIMIT = 5000;
   var sessions = [];   /* newest first */
   var truncated = false;
+  var loaded = false;
+
+  /* ---------- per-class sizes (synced via Firestore) ----------
+     Each class has a different headcount, so the teacher enters the
+     size of 5A/5B/5C/5D separately. The setting lives in Firestore
+     (teacherSettings/classSizes), which the rules open only to the
+     signed-in teacher account, so it follows the teacher across
+     devices: loaded after sign-in, written back on every change.
+     This browser's earlier local copy is kept only as a migration
+     source and offline backup; Firestore always wins when readable.
+     Only the four headcounts are stored, no student data. */
+  var CLASSES = ["5A", "5B", "5C", "5D"];
+  var SIZES_KEY = "equation-hero-class-sizes-v1";
+  var classSizes = {};
+  try{
+    var savedSizes = JSON.parse(localStorage.getItem(SIZES_KEY) || "{}");
+    CLASSES.forEach(function(c){
+      var n = parseInt(savedSizes[c], 10);
+      if(n >= 1 && n <= 99) classSizes[c] = n;
+    });
+  }catch(e){ classSizes = {}; }
+  function backupClassSizes(){
+    try{ localStorage.setItem(SIZES_KEY, JSON.stringify(classSizes)); }
+    catch(e){ /* storage unavailable: Firestore copy still applies */ }
+  }
+  function setSizesSync(text, bad){
+    var el = $("cs-sync");
+    if(!el) return;
+    el.textContent = text;
+    el.classList.toggle("bad", !!bad);
+  }
+  function refreshAfterSizes(){
+    CLASSES.forEach(function(c){
+      var input = $("size-" + c);
+      if(document.activeElement !== input)
+        input.value = classSizes[c] || "";
+    });
+    if(signedIn && loaded) render();
+    else updateClassButtons();
+  }
+  var sizesSaveTimer = null;
+  var sizesLoading = false, sizesEditedWhileLoading = false;
+  function saveClassSizes(){
+    backupClassSizes();
+    if(!signedIn) return;
+    setSizesSync("正在同步每班人數至 Firestore……");
+    clearTimeout(sizesSaveTimer);
+    sizesSaveTimer = setTimeout(function(){
+      var d = fb();
+      if(!d || !firebase.firestore.FieldValue){
+        setSizesSync("未能同步每班人數，請檢查網絡後再修改一次。此裝置的輸入暫時保留。", true);
+        return;
+      }
+      var data = { updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+      CLASSES.forEach(function(c){ data[c] = classSizes[c] || 0; });
+      d.collection("teacherSettings").doc("classSizes").set(data)
+      .then(function(){
+        setSizesSync("每班人數已同步至 Firestore，老師在任何裝置登入都會自動載入。");
+      }).catch(function(){
+        setSizesSync("每班人數未能同步至 Firestore。請確認已在 Firebase 發佈最新規則（teacherSettings 只開放予老師帳戶讀寫），然後再修改一次或按「重新整理」。此裝置的輸入暫時保留。", true);
+      });
+    }, 600);
+  }
+  function loadClassSizes(){
+    if(!signedIn) return;
+    var d = fb();
+    if(!d){
+      setSizesSync("未能連接 Firestore 載入每班人數，請檢查網絡後按「重新整理」。此裝置暫用先前輸入的人數。", true);
+      return;
+    }
+    sizesLoading = true;
+    sizesEditedWhileLoading = false;
+    setSizesSync("正在從 Firestore 載入每班人數……");
+    d.collection("teacherSettings").doc("classSizes").get()
+    .then(function(doc){
+      sizesLoading = false;
+      if(sizesEditedWhileLoading){ saveClassSizes(); return; }
+      if(doc.exists){
+        var r = doc.data() || {};
+        classSizes = {};
+        CLASSES.forEach(function(c){
+          var n = parseInt(r[c], 10);
+          if(n >= 1 && n <= 99) classSizes[c] = n;
+        });
+        backupClassSizes();
+        setSizesSync("每班人數已從 Firestore 載入，各裝置同步。");
+      } else if(Object.keys(classSizes).length){
+        /* First sync: migrate sizes previously kept on this device. */
+        saveClassSizes();
+      } else {
+        setSizesSync("尚未設定每班人數。輸入後會自動同步至 Firestore，各裝置通用。");
+      }
+      refreshAfterSizes();
+    }).catch(function(){
+      sizesLoading = false;
+      setSizesSync("未能從 Firestore 載入每班人數。請確認已在 Firebase 發佈最新規則（teacherSettings 只開放予老師帳戶讀寫），然後按「重新整理」。此裝置暫用先前輸入的人數。", true);
+      refreshAfterSizes();
+    });
+  }
+  CLASSES.forEach(function(c){
+    var input = $("size-" + c);
+    if(classSizes[c]) input.value = classSizes[c];
+    input.addEventListener("input", function(){
+      var n = parseInt(input.value, 10);
+      if(n >= 1) classSizes[c] = Math.min(99, n);
+      else delete classSizes[c];
+      if(sizesLoading) sizesEditedWhileLoading = true;
+      saveClassSizes();
+      if(signedIn && loaded) render();
+      else updateClassButtons();
+    });
+    input.addEventListener("change", function(){
+      input.value = classSizes[c] || "";
+    });
+  });
+  function classSize(cls){ return classSizes[cls] || 0; }
 
   function setStatus(text, bad){
     var el = $("status");
@@ -364,6 +525,7 @@
         });
       });
       truncated = sessions.length >= LIMIT;
+      loaded = true;
       buildClassFilter();
       render();
     }).catch(function(){
@@ -424,7 +586,7 @@
       return true;
     });
   }
-  function aggregate(list){
+  function aggregateMap(list){
     var byCode = {};
     list.forEach(function(s){
       var a = byCode[s.code];
@@ -442,11 +604,16 @@
       if(s.playedAt && (!a.last || s.playedAt > a.last)) a.last = s.playedAt;
       if(s.playedAt && (!a.first || s.playedAt < a.first)) a.first = s.playedAt;
     });
-    var rows = Object.keys(byCode).map(function(k){
+    Object.keys(byCode).forEach(function(k){
       var a = byCode[k];
       a.avgAcc = a.count ? a.accSum / a.count : 0;
-      return a;
+      a.played = true;
     });
+    return byCode;
+  }
+  function aggregate(list){
+    var byCode = aggregateMap(list);
+    var rows = Object.keys(byCode).map(function(k){ return byCode[k]; });
     var sort = $("sort-by").value;
     rows.sort(function(x, y){
       if(sort === "score") return y.best - x.best || x.code.localeCompare(y.code);
@@ -456,6 +623,37 @@
       return x.code.localeCompare(y.code);
     });
     return rows;
+  }
+
+  /* Full-class roster for one class: every student number from 01 to
+     the class size the teacher set, marked 已玩 (with play count,
+     best score and most recent time) or 未玩. Played codes outside
+     01..size (mistyped number, or size set too small) are kept as
+     "extra" rows so nobody who played is hidden. Returns null when
+     no class is chosen or its size has not been set yet. */
+  function buildRoster(cls){
+    var size = classSize(cls);
+    if(!cls || !size) return null;
+    var byCode = aggregateMap(sessions.filter(function(s){
+      return classOf(s.code) === cls;
+    }));
+    var rows = [], notPlayed = [], playedCount = 0;
+    for(var i = 1; i <= size; i++){
+      var code = cls + pad(i);
+      var a = byCode[code];
+      if(a){ rows.push(a); playedCount++; }
+      else{
+        rows.push({code: code, played: false, count: 0, wins: 0, best: 0,
+                   totalTime: 0, avgAcc: 0, last: null, first: null});
+        notPlayed.push(code);
+      }
+    }
+    var extra = Object.keys(byCode).filter(function(code){
+      var num = parseInt(code.slice(2), 10);
+      return !(num >= 1 && num <= size);
+    }).sort().map(function(code){ return byCode[code]; });
+    return {cls: cls, size: size, rows: rows, extra: extra,
+            playedCount: playedCount, notPlayed: notPlayed};
   }
 
   function buildClassFilter(){
@@ -487,35 +685,91 @@
         btn.setAttribute("aria-pressed", cls === current ? "true" : "false");
         var el = $("cf-count-" + (cls || "all"));
         if(el){
-          var n = cls ? Object.keys(byClass[cls] || {}).length
-                      : Object.keys(all).length;
-          el.textContent = "· " + n + " 人玩過";
+          if(cls && classSize(cls)){
+            var roster = buildRoster(cls);
+            el.textContent = "· 已玩 " + roster.playedCount + "/" + roster.size + " 人";
+          } else if(!cls && CLASSES.every(function(c){ return classSize(c); })){
+            var total = CLASSES.reduce(function(sum, c){ return sum + classSize(c); }, 0);
+            var playedAll = CLASSES.reduce(function(sum, c){
+              return sum + buildRoster(c).playedCount;
+            }, 0);
+            el.textContent = "· 已玩 " + playedAll + "/" + total + " 人";
+          } else {
+            var n = cls ? Object.keys(byClass[cls] || {}).length
+                        : Object.keys(all).length;
+            el.textContent = "· " + n + " 人玩過";
+          }
         }
       });
   }
 
   /* ---------- rendering ---------- */
   function render(){
+    var cls = $("filter-class").value;
+    var q = normalizeQuery($("filter-code").value);
     var list = filteredSessions();
-    var rows = aggregate(list);
+    /* 全班名單模式：已選某一班並已設定該班人數時，列出全班學號，
+       統計亦以全班計算（搜尋編號只篩選名單顯示，不影響統計）。 */
+    var roster = buildRoster(cls);
+    var rows;
+    if(roster){
+      rows = roster.rows.concat(roster.extra).filter(function(a){
+        return !q || a.code.indexOf(q) !== -1;
+      });
+      var sort = $("sort-by").value;
+      if(sort !== "code"){
+        rows.sort(function(x, y){
+          if(x.played !== y.played) return x.played ? -1 : 1;
+          if(!x.played) return x.code.localeCompare(y.code);
+          if(sort === "score") return y.best - x.best || x.code.localeCompare(y.code);
+          if(sort === "count") return y.count - x.count || x.code.localeCompare(y.code);
+          if(sort === "time") return y.totalTime - x.totalTime || x.code.localeCompare(y.code);
+          if(sort === "last") return (y.last || 0) - (x.last || 0) || x.code.localeCompare(y.code);
+          return x.code.localeCompare(y.code);
+        });
+      }
+    } else {
+      rows = aggregate(list);
+    }
 
+    var statList = roster
+      ? sessions.filter(function(x){ return classOf(x.code) === cls; })
+      : list;
     var totalTime = 0, wins = 0;
-    list.forEach(function(s){ totalTime += s.time; if(s.won) wins++; });
-    $("stat-students").textContent = rows.length;
-    $("stat-plays").textContent = list.length;
+    statList.forEach(function(x){ totalTime += x.time; if(x.won) wins++; });
+    $("stat-students").textContent = roster ? roster.playedCount : rows.length;
+    $("stat-notplayed").textContent = roster ? roster.notPlayed.length : "—";
+    $("stat-notplayed-wrap").classList.toggle("hidden", !roster);
+    $("stats").classList.toggle("has-roster", !!roster);
+    $("stat-plays").textContent = statList.length;
     $("stat-time").textContent = fmtDuration(totalTime);
     $("stat-wins").textContent = wins;
 
-    var cls = $("filter-class").value;
-    var q = normalizeQuery($("filter-code").value);
     /* 只看某一班時，統計標籤寫明該班，名單亦只顯示該班學生。 */
-    $("stat-students-label").textContent = cls ? cls + " 班玩過人數" : "學生人數";
+    $("stat-students-label").textContent = roster
+      ? cls + " 班已玩人數（全班 " + roster.size + " 人）"
+      : (cls ? cls + " 班玩過人數" : "學生人數");
+    $("stat-notplayed-label").textContent = cls ? cls + " 班未玩人數" : "未玩人數";
     $("stat-plays-label").textContent = cls ? cls + " 班總遊玩次數" : "遊玩總次數";
     $("stat-time-label").textContent = cls ? cls + " 班總遊玩時數" : "總遊玩時數";
     $("stat-wins-label").textContent = cls ? cls + " 班通關總次數" : "通關總次數";
+    $("tab-overview").textContent = roster ? "全班名單" : "學生總覽";
+    $("btn-export-overview").textContent =
+      (roster || (!cls && CLASSES.some(function(c){ return classSize(c); })))
+        ? "匯出全班名單（Excel）" : "匯出學生總覽（Excel）";
     updateClassButtons();
 
-    if(sessions.length === 0){
+    if(roster){
+      setStatus("目前顯示：" + cls + " 班全班名單（學號 01 至 " + pad(roster.size)
+        + "），已玩 " + roster.playedCount + " 人，未玩 " + roster.notPlayed.length + " 人。"
+        + (q ? "名單只顯示編號包含「" + q + "」的學生，統計仍以全班計算。" : "")
+        + (roster.extra.length
+            ? "另有 " + roster.extra.length + " 個已玩編號超出設定人數（"
+              + roster.extra.map(function(a){ return a.code; }).join("、")
+              + "），請檢查人數設定或學生輸入的編號。"
+            : "")
+        + (truncated ? "（只載入最近 " + LIMIT + " 條紀錄。）" : ""));
+    } else if(sessions.length === 0){
       setStatus(cls
         ? cls + " 班暫時未有學生玩過，玩過人數為 0。學生以班別學號完成一局單人遊戲後，紀錄便會出現在這裏。"
         : "暫時未有遊玩紀錄。學生以班別學號完成一局單人遊戲後，紀錄便會出現在這裏。");
@@ -526,27 +780,64 @@
         + (truncated ? "（只載入最近 " + LIMIT + " 條紀錄。）" : ""));
     }
 
-    /* overview table */
+    /* 全班名單摘要：已玩／未玩人數與未玩學號一覽；
+       未設定人數時提示先輸入人數。 */
+    if(roster){
+      $("roster-summary").innerHTML = '<div class="roster-box"><p>'
+        + esc(cls) + " 班全班 " + roster.size + " 人："
+        + '<span class="played-n">已玩 ' + roster.playedCount + " 人</span>，"
+        + '<span class="notplayed-n">未玩 ' + roster.notPlayed.length + " 人</span>。"
+        + (roster.notPlayed.length ? "尚未遊玩的學號如下：" : "全班學生都已遊玩。")
+        + "</p>"
+        + (roster.notPlayed.length
+            ? '<div class="unplayed-chips">'
+              + roster.notPlayed.map(function(code){
+                  return "<span>" + esc(code) + "</span>";
+                }).join("")
+              + "</div>"
+            : "")
+        + "</div>";
+    } else if(cls && CLASSES.indexOf(cls) !== -1){
+      $("roster-summary").innerHTML = '<div class="roster-box"><p>'
+        + "尚未設定 " + esc(cls) + " 班人數。請在上方「每班人數」輸入該班人數，"
+        + "便可列出全班學號，查看誰已玩、誰未玩。</p></div>";
+    } else {
+      $("roster-summary").innerHTML = "";
+    }
+
+    /* overview / full-class roster table */
     if(rows.length === 0){
       $("view-overview").innerHTML = '<div class="empty">'
-        + (cls && !q ? esc(cls) + " 班暫時未有學生玩過。" : "沒有符合篩選條件的學生紀錄。")
+        + (cls && !q && !roster ? esc(cls) + " 班暫時未有學生玩過。" : "沒有符合篩選條件的學生紀錄。")
         + "</div>";
     } else {
       var html = '<table><thead><tr>'
-        + '<th>學生編號</th><th>班別</th><th class="num">遊玩次數</th>'
+        + '<th>學生編號</th><th>班別</th>'
+        + (roster ? '<th>狀態</th>' : '')
+        + '<th class="num">遊玩次數</th>'
         + '<th class="num">通關次數</th><th>最近遊玩</th><th class="num">最高分</th>'
         + '<th class="num">總時數</th><th class="num">平均準確率</th>'
         + '</tr></thead><tbody>';
       rows.forEach(function(a){
-        html += '<tr>'
-          + '<td class="code" data-label="學生編號"><button type="button" data-code="' + esc(a.code) + '" title="查看此學生的逐次紀錄">' + esc(a.code) + '</button></td>'
+        var extraRow = roster && roster.extra.indexOf(a) !== -1;
+        html += '<tr' + (a.played ? '' : ' class="notplayed-row"') + '>'
+          + '<td class="code" data-label="學生編號">'
+          + (a.played
+              ? '<button type="button" data-code="' + esc(a.code) + '" title="查看此學生的逐次紀錄">' + esc(a.code) + '</button>'
+              : esc(a.code))
+          + '</td>'
           + '<td data-label="班別">' + esc(classOf(a.code)) + '</td>'
+          + (roster
+              ? '<td data-label="狀態"><span class="tag ' + (a.played ? "played" : "notplayed") + '">'
+                + (a.played ? (extraRow ? "已玩（超出人數）" : "已玩") : "未玩")
+                + '</span></td>'
+              : '')
           + '<td class="num" data-label="遊玩次數">' + a.count + '</td>'
-          + '<td class="num" data-label="通關次數">' + a.wins + '</td>'
-          + '<td data-label="最近遊玩">' + fmtDateTime(a.last) + '</td>'
-          + '<td class="num" data-label="最高分">' + a.best + '</td>'
-          + '<td class="num" data-label="總時數">' + fmtDuration(a.totalTime) + '</td>'
-          + '<td class="num" data-label="平均準確率">' + Math.round(a.avgAcc) + '%</td>'
+          + '<td class="num" data-label="通關次數">' + (a.played ? a.wins : "—") + '</td>'
+          + '<td data-label="最近遊玩">' + (a.played ? fmtDateTime(a.last) : "—") + '</td>'
+          + '<td class="num" data-label="最高分">' + (a.played ? a.best : "—") + '</td>'
+          + '<td class="num" data-label="總時數">' + (a.played ? fmtDuration(a.totalTime) : "—") + '</td>'
+          + '<td class="num" data-label="平均準確率">' + (a.played ? Math.round(a.avgAcc) + '%' : "—") + '</td>'
           + '</tr>';
       });
       $("view-overview").innerHTML = html + '</tbody></table>';
@@ -611,7 +902,10 @@
     });
   $("filter-code").addEventListener("input", render);
   $("sort-by").addEventListener("change", render);
-  $("btn-refresh").addEventListener("click", loadSessions);
+  $("btn-refresh").addEventListener("click", function(){
+    loadSessions();
+    loadClassSizes();
+  });
 
   /* ---------- CSV export (UTF-8 with BOM so Excel shows Chinese) ---------- */
   function csvCell(v){
@@ -636,16 +930,51 @@
     var d = new Date();
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   }
+  /* 全班名單匯出：已設定人數的班別包括未玩學生（狀態欄標示
+     已玩／未玩），未設定人數的班別只列已玩學生。跟隨班別與
+     編號篩選；名單按班別、學號順序排列，方便逐一核對。 */
   $("btn-export-overview").addEventListener("click", function(){
-    var rows = aggregate(filteredSessions());
-    var out = [["學生編號","班別","遊玩次數","通關次數","首次遊玩","最近遊玩",
+    var cls = $("filter-class").value;
+    var q = normalizeQuery($("filter-code").value);
+    var rows = [], hasRoster = false;
+    function addRoster(c){
+      var roster = buildRoster(c);
+      if(!roster) return false;
+      hasRoster = true;
+      roster.rows.concat(roster.extra).forEach(function(a){
+        if(!q || a.code.indexOf(q) !== -1) rows.push(a);
+      });
+      return true;
+    }
+    function addPlayed(c){
+      aggregate(sessions.filter(function(x){
+        return classOf(x.code) === c && (!q || x.code.indexOf(q) !== -1);
+      })).forEach(function(a){ rows.push(a); });
+    }
+    if(cls){
+      if(!addRoster(cls)) rows = aggregate(filteredSessions());
+    } else {
+      CLASSES.forEach(function(c){ if(!addRoster(c)) addPlayed(c); });
+      var others = {};
+      sessions.forEach(function(x){
+        var c = classOf(x.code);
+        if(CLASSES.indexOf(c) === -1) others[c] = true;
+      });
+      Object.keys(others).sort().forEach(addPlayed);
+      rows.sort(function(x, y){ return x.code.localeCompare(y.code); });
+    }
+    var out = [["學生編號","班別","狀態","遊玩次數","通關次數","首次遊玩","最近遊玩",
                 "最高分","總時數（分鐘）","總時數（秒）","平均準確率（%）"]];
     rows.forEach(function(a){
-      out.push([a.code, classOf(a.code), a.count, a.wins,
-        fmtDateTime(a.first), fmtDateTime(a.last), a.best,
-        (a.totalTime / 60).toFixed(1), a.totalTime, a.avgAcc.toFixed(1)]);
+      if(a.played){
+        out.push([a.code, classOf(a.code), "已玩", a.count, a.wins,
+          fmtDateTime(a.first), fmtDateTime(a.last), a.best,
+          (a.totalTime / 60).toFixed(1), a.totalTime, a.avgAcc.toFixed(1)]);
+      } else {
+        out.push([a.code, classOf(a.code), "未玩", 0, "", "", "", "", "", 0, ""]);
+      }
     });
-    downloadCsv("學生總覽_" + todayStamp() + ".csv", out);
+    downloadCsv((hasRoster ? "全班名單_" : "學生總覽_") + todayStamp() + ".csv", out);
   });
   $("btn-export-sessions").addEventListener("click", function(){
     var list = filteredSessions().slice().sort(function(x, y){
