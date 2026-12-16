@@ -77,7 +77,7 @@
   .stars{position:absolute;inset:0;pointer-events:none}
   .stars i{position:absolute;border-radius:50%;background:#ffe9a8;animation:twinkle 2.6s ease-in-out infinite}
   @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
-  .moon{position:absolute;top:20px;right:24px;width:54px;height:54px;border-radius:50%;
+  .moon{position:absolute;top:16px;right:162px;width:48px;height:48px;border-radius:50%;
     background:radial-gradient(circle at 35% 35%,#fff6d8,#ffe9a8 60%,#f5cf6b);
     box-shadow:0 0 38px 10px rgba(255,233,168,.45)}
   .hero-card h1{margin:4px 0 8px;font-size:clamp(34px,7vw,52px);font-weight:900;letter-spacing:.02em;line-height:1.12;position:relative;
@@ -786,7 +786,7 @@
   }
 
   /* ================= Online: leaderboard + link play ================= */
-  .online-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .online-row{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}
   .online-row .btn{margin-top:0;min-height:52px;font-size:16.5px}
   .btn-lb{background:linear-gradient(180deg,#ffd94d,#f5b921);color:#5a3c00;
     box-shadow:0 5px 0 #c98a06,0 10px 20px rgba(245,185,33,.35)}
@@ -843,6 +843,91 @@
   .mp-or::before,.mp-or::after{content:"";flex:1;border-top:1.5px solid rgba(255,255,255,.3)}
   .lb-status{margin-top:14px;font-size:14.5px;font-weight:800;color:var(--teal-dark);line-height:1.6}
   @media(prefers-color-scheme:dark){.lb-status{color:#7fe3cf}}
+
+
+  /* Gold trophy leaderboard button, top-right of the hero card so it is
+     visible without scrolling; the moon shifts left to make room. */
+  .lb-fab{position:absolute;top:16px;right:16px;z-index:7;display:inline-flex;align-items:center;gap:7px;
+    border:2px solid #fff3cf;border-radius:999px;padding:9px 16px 9px 12px;min-height:46px;
+    background:linear-gradient(180deg,#ffd94d,#f5b921);color:#5a3c00;font-size:16.5px;font-weight:900;
+    box-shadow:0 5px 0 #c98a06,0 10px 22px rgba(0,0,0,.35);transition:transform .08s ease,filter .15s ease}
+  .lb-fab:hover{filter:brightness(1.07)}
+  .lb-fab:active{transform:translateY(2px);box-shadow:0 2px 0 #c98a06,0 6px 14px rgba(0,0,0,.3)}
+  .lb-fab svg{width:22px;height:22px;flex:0 0 auto}
+  @media(max-width:560px){
+    .moon{width:38px;height:38px;right:140px;top:20px}
+    .lb-fab{top:12px;right:12px;padding:8px 13px 8px 10px;font-size:15px;min-height:42px}
+    .lb-fab svg{width:19px;height:19px}
+  }
+  /* Stage-select practice entry (unlocked per job after clearing) */
+  .btn-practice{width:100%;margin-top:10px;color:#5a3c00;
+    background:linear-gradient(180deg,#fff3cf,#ffe29a);border:2.5px solid var(--gold);
+    box-shadow:0 5px 0 #c98a06,0 10px 20px rgba(245,185,33,.3)}
+  .btn-practice small{display:block;font-size:12.5px;font-weight:800;color:#8a5a00}
+  .end-actions .btn-practice{margin-top:0}
+  /* Leaderboard: two boards, podium for the top 3, rows for 4-30 */
+  .lb-card{max-height:94dvh;overflow-y:auto}
+  .lb-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .lb-tabs button{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;
+    border-radius:14px;padding:10px 4px;font-size:16px;font-weight:900;line-height:1.25;min-height:54px}
+  .lb-tabs button small{display:block;font-size:11.5px;font-weight:700;color:#bcd2ff}
+  .lb-tabs button[aria-pressed="true"]{background:linear-gradient(180deg,#ffd94d,#f5b921);
+    border-color:#fff3cf;color:#5a3c00;box-shadow:0 4px 0 #c98a06}
+  .lb-tabs button[aria-pressed="true"] small{color:#8a5a00}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:14px 10px 0}
+  .pod{flex:1;max-width:150px;text-align:center;min-width:0}
+  .pod .pod-fig{width:74px;margin:0 auto}
+  .pod.p1 .pod-fig{width:92px}
+  .pod .pod-fig img{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+  .pod .medal{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:16px;color:#5a3c00;
+    border:2px solid rgba(255,255,255,.85);margin-top:-8px;position:relative}
+  .pod.p1 .medal{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd94d 60%,#e09a00);width:36px;height:36px;font-size:19px}
+  .pod.p2 .medal{background:radial-gradient(circle at 35% 30%,#ffffff,#d7e1ea 60%,#9fb2c4);color:#33506b}
+  .pod.p3 .medal{background:radial-gradient(circle at 35% 30%,#ffd9b0,#e09a5a 60%,#a85f24);color:#5a3200}
+  .pod .pod-code{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;font-size:19px;color:#fff;line-height:1.2}
+  .pod.p1 .pod-code{font-size:22px;color:#ffe9a8}
+  .pod .pod-score{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:21px;color:#ffe9a8;line-height:1.15}
+  .pod.p1 .pod-score{font-size:27px;color:#ffd94d}
+  .pod .pod-meta{font-size:12px;font-weight:700;color:#bcd2ff;line-height:1.4}
+  .pod .pod-block{margin-top:8px;border-radius:12px 12px 0 0;display:grid;place-items:center;
+    font-family:"Baloo 2",sans-serif;font-weight:800;color:rgba(255,255,255,.92);
+    border:1.5px solid rgba(255,255,255,.35);border-bottom:0}
+  .pod.p1 .pod-block{height:64px;font-size:30px;background:linear-gradient(180deg,#e0a81c,#a87408)}
+  .pod.p2 .pod-block{height:46px;font-size:24px;background:linear-gradient(180deg,#8fa8bf,#5d7d99)}
+  .pod.p3 .pod-block{height:34px;font-size:20px;background:linear-gradient(180deg,#c47f3d,#8a5220)}
+  .pod.me .pod-code::after{content:"（你）";font-size:13px;color:#ffd94d}
+  .pod.me .pod-block{box-shadow:0 0 0 2.5px #ffd94d}
+  .lb-rows{padding:6px 8px 10px}
+  .lb-row{display:grid;grid-template-columns:44px 1fr auto;gap:4px 10px;align-items:center;
+    padding:8px 10px;border-top:1px solid rgba(255,255,255,.14);text-align:left}
+  .lb-row .rk{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:17px;color:#bcd2ff;text-align:center}
+  .lb-row.top10 .rk{color:#ffd94d}
+  .lb-row .who{font-weight:900;color:#fff;font-size:16px;line-height:1.3;min-width:0}
+  .lb-row .who small{display:block;font-size:12px;font-weight:700;color:#bcd2ff}
+  .lb-row .sc{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:19px;color:#ffe9a8;text-align:right}
+  .lb-row .sc small{display:block;font-family:"Noto Sans TC",sans-serif;font-size:11.5px;font-weight:700;color:#bcd2ff}
+  .lb-row.me{background:rgba(245,185,33,.22);border-radius:12px;box-shadow:inset 0 0 0 1.5px rgba(245,185,33,.7)}
+  .lb-own{margin:10px 2px 0;padding:10px 14px;border-radius:14px;font-weight:900;font-size:15px;
+    background:rgba(245,185,33,.16);border:1.5px dashed var(--gold);color:#ffe9a8;line-height:1.6}
+  /* Stage-select practice modal */
+  .practice-card{max-width:520px;max-height:94dvh;overflow-y:auto;text-align:center}
+  .practice-card .practice-sub{font-size:14.5px;line-height:1.65;color:#d6e2ff;margin:8px 0 4px}
+  .stage-grid{display:grid;gap:9px;margin-top:12px;text-align:left}
+  .stage-card{display:flex;align-items:center;gap:13px;width:100%;border:2px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.08);color:#fff;border-radius:16px;padding:10px 14px 10px 10px;
+    transition:border-color .12s ease,background .12s ease,transform .08s ease}
+  .stage-card:hover{border-color:var(--gold);background:rgba(245,185,33,.14)}
+  .stage-card:active{transform:scale(.985)}
+  .stage-card .st-fig{flex:0 0 auto;width:58px}
+  .stage-card .st-fig img{width:100%;height:auto;display:block}
+  .stage-card .st-main{flex:1;min-width:0}
+  .stage-card .st-title{font-size:16.5px;font-weight:900;line-height:1.35}
+  .stage-card .st-focus{font-size:13.5px;font-weight:800;color:#ffe9a8;line-height:1.45}
+  .stage-card .st-focus .x{font-style:italic;color:#ffb27a;font-family:Georgia,serif}
+  .stage-card .st-focus .frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.05;margin:0 2px}
+  .stage-card .st-focus .frac-n{border-bottom:2px solid currentColor;padding:0 4px}
+  .stage-card .st-go{flex:0 0 auto;font-weight:900;color:#ffd94d;font-size:15px}
 
   /* Fighters must fit inside the arena at every phone height: their size
      was capped by viewport width only, so on shorter screens the arena
@@ -902,6 +987,10 @@
       <div class="hero-card">
         <div class="stars" id="hero-stars"></div>
         <div class="moon"></div>
+        <button class="lb-fab" id="btn-leaderboard" type="button" aria-label="查看全級排行榜">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" fill="#8a5a00"/><path d="M7 5H4a3 3 0 0 0 3.2 5M17 5h3a3 3 0 0 1-3.2 5" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"/><path d="M12 14v3M8.5 20h7M10 17h4l.6 3H9.4L10 17Z" fill="#8a5a00"/></svg>
+          排行榜
+        </button>
         <h1>解方程<br><span class="hl">打怪大冒險</span></h1>
         <p class="sub" id="hero-sub">你是 <b>Rank E 見習戰士</b>，只有一把木劍和一件補丁衫。逐關正確解答方程，擊敗怪物並升級，換上越來越強大的裝備，擊敗火焰魔王，成為 <b>Rank S 傳說戰士</b>！</p>
         <div class="hero-scene">
@@ -949,12 +1038,12 @@
         </div>
 
         <button class="btn btn-primary" id="btn-start" type="button">開始冒險</button>
+        <button class="btn btn-practice hidden" id="btn-practice" type="button">選擇關卡練習<small>已通關 · 集中練習自己的弱項</small></button>
         <button class="btn btn-ghost" id="btn-skip" type="button">不輸入編號，直接開始</button>
         <div class="online-row">
-          <button class="btn btn-lb" id="btn-leaderboard" type="button">排行榜</button>
           <button class="btn btn-mp" id="btn-mp" type="button">雙人連線</button>
         </div>
-        <p class="online-note">輸入班別學號完成遊戲，成績會登上全級排行榜；也可以開房邀請同學對戰鬥快，或者合作打怪。</p>
+        <p class="online-note">輸入班別學號完成遊戲，成績會登上全級排行榜（單次最高分與累積分數）；用同一職業通關後，更可選擇關卡練習弱項。也可以開房邀請同學對戰鬥快，或者合作打怪。</p>
       </div>
     </div>
 
@@ -1081,6 +1170,7 @@
       <div id="review-wrap"></div>
       <div class="end-actions">
         <button class="btn btn-primary" id="btn-again" type="button" style="margin-top:0">再玩一次</button>
+        <button class="btn btn-practice hidden" id="btn-practice-end" type="button">選擇關卡練習</button>
         <button class="btn btn-ghost" id="btn-lb-end" type="button">查看排行榜</button>
         <button class="btn btn-ghost" id="btn-home" type="button">返回主頁</button>
       </div>
@@ -1124,10 +1214,27 @@
   <div class="overlay-card lb-card" role="dialog" aria-modal="true" aria-labelledby="lb-title">
     <div class="kicker">全級排行榜</div>
     <h2 id="lb-title">排行榜</h2>
+    <div class="lb-tabs" role="group" aria-label="排行榜類別">
+      <button type="button" data-lbtab="best" aria-pressed="true">單次最高分<small>一次遊戲打得最好</small></button>
+      <button type="button" data-lbtab="total" aria-pressed="false">累積分數<small>每次完成都加入總分</small></button>
+    </div>
     <p class="lb-msg" id="lb-msg">正在載入排行榜……</p>
     <div class="lb-scroll" id="lb-list"></div>
+    <div class="lb-own hidden" id="lb-own"></div>
     <button class="btn btn-teal" id="btn-lb-refresh" type="button">重新整理</button>
     <button class="btn btn-ghost" id="btn-lb-close" type="button">關閉</button>
+  </div>
+</div>
+
+<!-- Stage-select practice (unlocked per job after clearing the game) -->
+<div class="overlay hidden" id="practice-modal">
+  <div class="overlay-card practice-card" role="dialog" aria-modal="true" aria-labelledby="practice-title">
+    <div class="kicker">弱項練習</div>
+    <h2 id="practice-title">選擇關卡練習</h2>
+    <p class="practice-sub" id="practice-sub">選擇想加強的關卡，集中練習。練習分數不計入排行榜。</p>
+    <div class="stage-grid" id="stage-grid"></div>
+    <button class="btn btn-teal" id="btn-practice-full" type="button">完整冒險（由第 1 關開始）</button>
+    <button class="btn btn-ghost" id="btn-practice-close" type="button">關閉</button>
   </div>
 </div>
 
@@ -1594,6 +1701,12 @@
   var state = null;
   var difficulty = "normal";
   var mp = null;   /* link-play session, see online section at the end */
+  /* Stage-select practice unlock: jobs this student has cleared with,
+     read from leaderboard/{code}.clearedJobs (plus this session's own
+     clear, so it works at once and for guests). */
+  var clearedCache = { code:"", jobs:[] };
+  var sessionCleared = {};
+  var lbTab = "best", lbRows = null;
   var soundOn = true;
   var audioCtx = null;
   var audioUnlocked = false;  /* true only once the context is really running */
@@ -2065,6 +2178,8 @@
     });
     preloadClass(cls);
     renderClassStart();
+    updatePracticeUI();
+    refreshCleared();
   }
   document.querySelectorAll("[data-class]").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -2131,11 +2246,12 @@
     $("code-error").textContent = "";
     /* 稍停輸入才補零，避免學生輸入兩位學號（例如 5B12）途中被改。 */
     clearTimeout(codePadTimer);
-    codePadTimer = setTimeout(applyNormalizedCode, 900);
+    codePadTimer = setTimeout(function(){ applyNormalizedCode(); refreshCleared(); }, 900);
   });
   codeInput.addEventListener("blur", function(){
     clearTimeout(codePadTimer);
     applyNormalizedCode();
+    refreshCleared();
   });
   codeInput.addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); tryStart(false); }
@@ -2193,6 +2309,9 @@
 
   /* ================= Word problems (final stage) =================
      Hong Kong Primary 5 one-step equations in everyday contexts.
+     72 templates in total, 18 per operation; number ranges are capped per
+     context (class size, bus capacity, bottle volume, prices) so every
+     generated story stays plausible.
      Each template picks its own numbers (scaled by difficulty) and returns
      {x, a, b, story, hint, unit, ans}; the equation, solving steps and the
      contextual answer sentence are assembled in makeWordQuestion.
@@ -2237,7 +2356,67 @@
         return {x:x,a:a,b:x+a,unit:"名",
           story:"巴士上原來有 "+XH+" 名乘客，到站後有 "+a+" 名乘客上車，車上合共有 "+(x+a)+" 名乘客。",
           hint:"原來乘客的人數，加上上車的人數，等於車上乘客合共的人數。先列出方程。",
-          ans:"巴士上原來有乘客 "+x+" 名。"}; }
+          ans:"巴士上原來有乘客 "+x+" 名。"}; },
+      function(n){ var x=rp([[20,60],[50,150],[100,300]]), a=rp([[10,30],[20,80],[50,150]]);
+        return {x:x,a:a,b:x+a,unit:"元",
+          story:n+"的儲蓄罐原來有 "+XH+" 元，"+n+"再存入 "+a+" 元，現在儲蓄罐裏合共有 "+(x+a)+" 元。",
+          hint:"儲蓄罐原來的金額，加上再存入的金額，等於現在合共的金額。先列出方程。",
+          ans:"儲蓄罐原來有 "+x+" 元。"}; },
+      function(n){ var x=rp([[12,20],[16,26],[20,30]]), a=rp([[2,6],[3,8],[4,10]]);
+        return {x:x,a:a,b:x+a,unit:"張",
+          story:"課室原來有 "+XH+" 張椅子，工友再搬入 "+a+" 張，課室合共有 "+(x+a)+" 張椅子。",
+          hint:"課室原來椅子的數量，加上再搬入的數量，等於現在合共的數量。先列出方程。",
+          ans:"課室原來有椅子 "+x+" 張。"}; },
+      function(n){ var x=rp([[150,300],[200,400],[300,500]]), a=rp([[50,150],[80,200],[100,250]]);
+        return {x:x,a:a,b:x+a,unit:"毫升",
+          story:n+"的水樽原來有 "+XH+" 毫升水，加入 "+a+" 毫升水後，樽內合共有 "+(x+a)+" 毫升水。",
+          hint:"水樽原來水的容量，加上加入的容量，等於現在合共的容量。先列出方程。",
+          ans:"水樽原來有水 "+x+" 毫升。"}; },
+      function(n){ var x=rp([[100,250],[200,400],[300,600]]), a=rp([[50,150],[100,250],[150,400]]);
+        return {x:x,a:a,b:x+a,unit:"米",
+          story:n+"在操場跑步，已經跑了 "+XH+" 米，再跑 "+a+" 米後，合共跑了 "+(x+a)+" 米。",
+          hint:"已經跑了的距離，加上再跑的距離，等於合共跑了的距離。先列出方程。",
+          ans:n+"再跑之前已經跑了 "+x+" 米。"}; },
+      function(n){ var x=rp([[15,40],[30,80],[60,150]]), a=rp([[5,15],[10,30],[20,60]]);
+        return {x:x,a:a,b:x+a,unit:"枚",
+          story:n+"收集了 "+XH+" 枚郵票，叔叔送給"+n+" "+a+" 枚，現在"+n+"合共有 "+(x+a)+" 枚郵票。",
+          hint:"原來郵票的數量，加上叔叔送給的數量，等於現在合共的數量。先列出方程。",
+          ans:n+"原來有郵票 "+x+" 枚。"}; },
+      function(n){ var x=rp([[12,30],[20,50],[30,80]]), a=rp([[6,18],[10,30],[20,50]]);
+        return {x:x,a:a,b:x+a,unit:"個",
+          story:"麵包店原來有 "+XH+" 個麵包，師傅新焗了 "+a+" 個，店內合共有 "+(x+a)+" 個麵包。",
+          hint:"原來麵包的數量，加上新焗了的數量，等於現在合共的數量。先列出方程。",
+          ans:"麵包店原來有麵包 "+x+" 個。"}; },
+      function(n){ var x=rp([[8,20],[15,35],[25,50]]), a=rp([[3,8],[5,15],[8,25]]);
+        return {x:x,a:a,b:x+a,unit:"輛",
+          story:"停車場原來停泊了 "+XH+" 輛汽車，之後有 "+a+" 輛汽車駛入，停車場合共有 "+(x+a)+" 輛汽車。",
+          hint:"原來停泊汽車的數量，加上駛入汽車的數量，等於現在合共的數量。先列出方程。",
+          ans:"停車場原來停泊了汽車 "+x+" 輛。"}; },
+      function(n){ var x=rp([[10,25],[18,45],[30,70]]), a=rp([[4,12],[8,20],[12,35]]);
+        return {x:x,a:a,b:x+a,unit:"朵",
+          story:"學校花園原來有 "+XH+" 朵花，園丁新種植了 "+a+" 朵，花園合共有 "+(x+a)+" 朵花。",
+          hint:"原來花的數量，加上新種植了的數量，等於現在合共的數量。先列出方程。",
+          ans:"花園原來有花 "+x+" 朵。"}; },
+      function(n){ var a=rp([[10,16],[12,18],[14,20]]), x=rp([[8,15],[10,17],[12,19]]);
+        return {x:x,a:a,b:a+x,unit:"名", eq:a+" + "+XH+" = "+(a+x),
+          story:"課室裏有 "+a+" 名男生和 "+XH+" 名女生，合共有 "+(a+x)+" 名學生。",
+          hint:"男生的人數，加上女生的人數，等於學生合共的人數。先列出方程。",
+          ans:"課室裏有女生 "+x+" 名。"}; },
+      function(n){ var x=rp([[20,60],[40,120],[80,220]]), a=rp([[5,20],[10,40],[20,70]]);
+        return {x:x,a:a,b:x+a,unit:"分",
+          story:n+"參加閱讀計劃，原來有 "+XH+" 分，完成一本圖書後增加了 "+a+" 分，現在合共有 "+(x+a)+" 分。",
+          hint:"原來的分數，加上增加了的分數，等於現在合共的分數。先列出方程。",
+          ans:n+"原來有 "+x+" 分。"}; },
+      function(n){ var x=rp([[6,15],[10,25],[15,40]]), a=rp([[2,8],[4,12],[6,18]]);
+        return {x:x,a:a,b:x+a,unit:"人",
+          story:"售票處原來有 "+XH+" 人排隊，之後有 "+a+" 人加入隊伍，合共有 "+(x+a)+" 人排隊。",
+          hint:"原來排隊的人數，加上加入隊伍的人數，等於合共排隊的人數。先列出方程。",
+          ans:"售票處原來有 "+x+" 人排隊。"}; },
+      function(n){ var x=rp([[12,36],[24,60],[36,96]]), a=rp([[6,18],[12,30],[18,48]]);
+        return {x:x,a:a,b:x+a,unit:"隻",
+          story:"街市攤檔原來有 "+XH+" 隻雞蛋，檔主再放入 "+a+" 隻，攤檔合共有 "+(x+a)+" 隻雞蛋。",
+          hint:"原來雞蛋的數量，加上再放入的數量，等於現在合共的數量。先列出方程。",
+          ans:"攤檔原來有雞蛋 "+x+" 隻。"}; }
     ],
     sub: [
       function(n){ var a=rp([[6,20],[12,45],[25,80]]), b=rp([[5,25],[10,60],[30,120]]);
@@ -2269,7 +2448,67 @@
         return {x:a+b,a:a,b:b,unit:"公斤",
           story:"一袋米重 "+XH+" 公斤，用去了 "+a+" 公斤後，還剩下 "+b+" 公斤。",
           hint:"米原來的重量，減去用去了的重量，等於剩下的重量。先列出方程。",
-          ans:"一袋米原來重 "+(a+b)+" 公斤。"}; }
+          ans:"一袋米原來重 "+(a+b)+" 公斤。"}; },
+      function(n){ var a=rp([[3,8],[5,12],[8,18]]), b=rp([[4,15],[8,25],[15,40]]);
+        return {x:a+b,a:a,b:b,unit:"塊",
+          story:n+"有一盒餅乾共 "+XH+" 塊，吃了 "+a+" 塊後，還剩下 "+b+" 塊。",
+          hint:"原來餅乾的數量，減去吃了的數量，等於剩下的數量。先列出方程。",
+          ans:"一盒餅乾原來有 "+(a+b)+" 塊。"}; },
+      function(n){ var a=rp([[3,6],[4,8],[5,10]]), b=rp([[14,24],[18,28],[20,28]]);
+        return {x:a+b,a:a,b:b,unit:"名",
+          story:"課室原來有 "+XH+" 名學生，"+a+" 名學生外出參加活動後，課室還剩下 "+b+" 名學生。",
+          hint:"原來學生的人數，減去外出參加活動的人數，等於課室剩下的人數。先列出方程。",
+          ans:"課室原來有學生 "+(a+b)+" 名。"}; },
+      function(n){ var a=rp([[80,180],[120,250],[180,350]]), b=rp([[100,250],[150,350],[200,400]]);
+        return {x:a+b,a:a,b:b,unit:"毫升",
+          story:n+"的水樽原來有 "+XH+" 毫升水，"+n+"喝了 "+a+" 毫升後，還剩下 "+b+" 毫升。",
+          hint:"水樽原來水的容量，減去喝了的容量，等於剩下的容量。先列出方程。",
+          ans:"水樽原來有水 "+(a+b)+" 毫升。"}; },
+      function(n){ var a=rp([[3,8],[5,15],[8,25]]), b=rp([[6,18],[12,35],[20,50]]);
+        return {x:a+b,a:a,b:b,unit:"輛",
+          story:"停車場原來停泊了 "+XH+" 輛汽車，"+a+" 輛汽車駛走後，還剩下 "+b+" 輛。",
+          hint:"原來停泊汽車的數量，減去駛走汽車的數量，等於剩下的數量。先列出方程。",
+          ans:"停車場原來停泊了汽車 "+(a+b)+" 輛。"}; },
+      function(n){ var a=rp([[6,18],[10,30],[20,50]]), b=rp([[8,25],[15,45],[25,70]]);
+        return {x:a+b,a:a,b:b,unit:"個",
+          story:"麵包店原來有 "+XH+" 個麵包，賣出了 "+a+" 個後，還剩下 "+b+" 個。",
+          hint:"原來麵包的數量，減去賣出了的數量，等於剩下的數量。先列出方程。",
+          ans:"麵包店原來有麵包 "+(a+b)+" 個。"}; },
+      function(n){ var a=rp([[30,80],[50,130],[80,200]]), b=rp([[10,40],[20,80],[40,150]]);
+        return {x:a+b,a:a,b:b,unit:"元",
+          story:n+"有 "+XH+" 元儲蓄，購買玩具用去了 "+a+" 元，還剩下 "+b+" 元。",
+          hint:"原來儲蓄的金額，減去購買玩具用去了的金額，等於剩下的金額。先列出方程。",
+          ans:n+"原來有儲蓄 "+(a+b)+" 元。"}; },
+      function(n){ var a=rp([[4,12],[8,25],[15,45]]), b=rp([[6,20],[12,40],[25,70]]);
+        return {x:a+b,a:a,b:b,unit:"張",
+          story:n+"有 "+XH+" 張彩紙，做手工用去了 "+a+" 張，還剩下 "+b+" 張。",
+          hint:"原來彩紙的數量，減去做手工用去了的數量，等於剩下的數量。先列出方程。",
+          ans:n+"原來有彩紙 "+(a+b)+" 張。"}; },
+      function(n){ var a=rp([[100,250],[200,400],[300,600]]), b=rp([[50,200],[100,300],[200,400]]);
+        return {x:a+b,a:a,b:b,unit:"米",
+          story:n+"計劃跑步 "+XH+" 米，已經跑了 "+a+" 米，還剩下 "+b+" 米尚未跑完。",
+          hint:"計劃跑步的距離，減去已經跑了的距離，等於尚未跑完的距離。先列出方程。",
+          ans:n+"計劃跑步 "+(a+b)+" 米。"}; },
+      function(n){ var a=rp([[2,5],[3,6],[4,8]]), b=rp([[4,12],[6,18],[10,24]]);
+        return {x:a+b,a:a,b:b,unit:"隻",
+          story:"媽媽購買了 "+XH+" 隻雞蛋，煮食時用去了 "+a+" 隻，還剩下 "+b+" 隻。",
+          hint:"原來雞蛋的數量，減去煮食時用去了的數量，等於剩下的數量。先列出方程。",
+          ans:"媽媽原來購買了雞蛋 "+(a+b)+" 隻。"}; },
+      function(n){ var a=rp([[3,8],[5,12],[8,20]]), b=rp([[5,15],[10,25],[15,40]]);
+        return {x:a+b,a:a,b:b,unit:"個",
+          story:n+"有 "+XH+" 個蘋果，送給鄰居 "+a+" 個後，還剩下 "+b+" 個。",
+          hint:"原來蘋果的數量，減去送給鄰居的數量，等於剩下的數量。先列出方程。",
+          ans:n+"原來有蘋果 "+(a+b)+" 個。"}; },
+      function(n){ var a=rp([[4,10],[6,16],[10,24]]), b=rp([[8,25],[15,40],[20,45]]);
+        return {x:a+b,a:a,b:b,unit:"名",
+          story:"巴士上原來有 "+XH+" 名乘客，到站後有 "+a+" 名乘客下車，車上還剩下 "+b+" 名乘客。",
+          hint:"原來乘客的人數，減去下車的人數，等於車上剩下乘客的人數。先列出方程。",
+          ans:"巴士上原來有乘客 "+(a+b)+" 名。"}; },
+      function(n){ var a=rp([[10,30],[20,60],[40,120]]), b=rp([[40,100],[80,200],[150,350]]);
+        return {x:a+b,a:a,b:b,unit:"本",
+          story:"學校圖書館原來有 "+XH+" 本圖書，學生借出了 "+a+" 本後，圖書館還剩下 "+b+" 本。",
+          hint:"原來圖書的數量，減去借出了的數量，等於剩下的數量。先列出方程。",
+          ans:"圖書館原來有圖書 "+(a+b)+" 本。"}; }
     ],
     mul: [
       function(n){ var a=rp([[3,6],[4,9],[6,12]]), x=rp([[4,10],[6,15],[9,20]]);
@@ -2301,7 +2540,67 @@
         return {x:x,a:a,b:a*x,unit:"公斤",
           story:"每包米重 "+XH+" 公斤，"+a+" 包米合共重 "+(a*x)+" 公斤。",
           hint:"每包米的重量，乘以包數，等於米合共的重量。先列出方程。",
-          ans:"每包米重 "+x+" 公斤。"}; }
+          ans:"每包米重 "+x+" 公斤。"}; },
+      function(n){ var a=rp([[2,5],[3,7],[4,9]]), x=rp([[6,12],[8,16],[10,20]]);
+        return {x:x,a:a,b:a*x,unit:"塊",
+          story:"每盒餅乾有 "+XH+" 塊，"+n+"購買了 "+a+" 盒，合共有 "+(a*x)+" 塊餅乾。",
+          hint:"每盒餅乾的數量，乘以盒數，等於餅乾合共的數量。先列出方程。",
+          ans:"每盒餅乾有 "+x+" 塊。"}; },
+      function(n){ var x=rp([[15,30],[25,50],[40,80]]), a=rp([[2,4],[2,5],[3,6]]);
+        return {x:x,a:a,b:a*x,unit:"元",
+          story:"每張門票售 "+XH+" 元，"+n+"購買了 "+a+" 張，合共需要付 "+(a*x)+" 元。",
+          hint:"每張門票的售價，乘以門票的數量，等於合共需要付的金額。先列出方程。",
+          ans:"每張門票售 "+x+" 元。"}; },
+      function(n){ var x=rp([[4,6],[5,7],[6,8]]), a=rp([[3,5],[4,6],[4,6]]);
+        return {x:x,a:a,b:a*x,unit:"名",
+          story:"學生在禮堂排隊，每行有 "+XH+" 名學生，合共有 "+a+" 行，禮堂裏合共有 "+(a*x)+" 名學生。",
+          hint:"每行學生的人數，乘以行數，等於學生合共的人數。先列出方程。",
+          ans:"每行有學生 "+x+" 名。"}; },
+      function(n){ var x=rp([[4,8],[5,10],[6,12]]), a=rp([[2,5],[3,7],[4,9]]);
+        return {x:x,a:a,b:a*x,unit:"個",
+          story:"每袋蘋果有 "+XH+" 個，媽媽購買了 "+a+" 袋，合共有 "+(a*x)+" 個蘋果。",
+          hint:"每袋蘋果的數量，乘以袋數，等於蘋果合共的數量。先列出方程。",
+          ans:"每袋蘋果有 "+x+" 個。"}; },
+      function(n){ var x=rp([[5,12],[8,18],[12,25]]), a=rp([[3,6],[4,7],[5,7]]);
+        return {x:x,a:a,b:a*x,unit:"頁",
+          story:n+"每日閱讀 "+XH+" 頁，閱讀了 "+a+" 日，合共閱讀了 "+(a*x)+" 頁。",
+          hint:"每日閱讀的頁數，乘以閱讀的日數，等於合共閱讀了的頁數。先列出方程。",
+          ans:n+"每日閱讀 "+x+" 頁。"}; },
+      function(n){ var x=rp([[10,30],[20,50],[30,80]]), a=rp([[2,5],[3,6],[4,8]]);
+        return {x:x,a:a,b:a*x,unit:"元",
+          story:n+"每星期儲蓄 "+XH+" 元，儲蓄了 "+a+" 星期，合共儲蓄了 "+(a*x)+" 元。",
+          hint:"每星期儲蓄的金額，乘以星期的數量，等於合共儲蓄了的金額。先列出方程。",
+          ans:n+"每星期儲蓄 "+x+" 元。"}; },
+      function(n){ var x=rp([[6,12],[8,12],[12,24]]), a=rp([[2,4],[2,6],[3,8]]);
+        return {x:x,a:a,b:a*x,unit:"罐",
+          story:"每箱汽水有 "+XH+" 罐，商店購買了 "+a+" 箱，合共有 "+(a*x)+" 罐汽水。",
+          hint:"每箱汽水的數量，乘以箱數，等於汽水合共的數量。先列出方程。",
+          ans:"每箱汽水有 "+x+" 罐。"}; },
+      function(n){ var x=rp([[5,9],[6,12],[8,15]]), a=rp([[2,5],[3,7],[4,9]]);
+        return {x:x,a:a,b:a*x,unit:"朵",
+          story:"每束花有 "+XH+" 朵，花店紮了 "+a+" 束，合共有 "+(a*x)+" 朵花。",
+          hint:"每束花的數量，乘以束數，等於花合共的數量。先列出方程。",
+          ans:"每束花有 "+x+" 朵。"}; },
+      function(n){ var x=rp([[8,15],[10,20],[15,30]]), a=rp([[2,5],[3,7],[4,9]]);
+        return {x:x,a:a,b:a*x,unit:"元",
+          story:"每本練習簿售 "+XH+" 元，老師購買了 "+a+" 本，合共需要付 "+(a*x)+" 元。",
+          hint:"每本練習簿的售價，乘以練習簿的數量，等於合共需要付的金額。先列出方程。",
+          ans:"每本練習簿售 "+x+" 元。"}; },
+      function(n){ var x=rp([[4,8],[5,11],[7,15]]), a=rp([[2,5],[3,7],[4,10]]);
+        return {x:x,a:a,b:a*x,unit:"元",
+          story:n+"乘搭港鐵上學，每程車費是 "+XH+" 元，乘搭了 "+a+" 程，合共付了車費 "+(a*x)+" 元。",
+          hint:"每程車費，乘以程數，等於合共付了的車費。先列出方程。",
+          ans:"每程車費是 "+x+" 元。"}; },
+      function(n){ var x=rp([[4,6],[5,7],[6,8]]), a=rp([[3,6],[4,8],[5,10]]);
+        return {x:x,a:a,b:a*x,unit:"人",
+          story:"學生參加戶外活動，每組有 "+XH+" 人，合共有 "+a+" 組，參加活動的學生合共有 "+(a*x)+" 人。",
+          hint:"每組學生的人數，乘以組數，等於參加活動學生合共的人數。先列出方程。",
+          ans:"每組有學生 "+x+" 人。"}; },
+      function(n){ var x=rp([[6,12],[8,18],[12,24]]), a=rp([[2,4],[2,6],[3,8]]);
+        return {x:x,a:a,b:a*x,unit:"枝",
+          story:"每盒顏色筆有 "+XH+" 枝，"+n+"購買了 "+a+" 盒，合共有 "+(a*x)+" 枝顏色筆。",
+          hint:"每盒顏色筆的數量，乘以盒數，等於顏色筆合共的數量。先列出方程。",
+          ans:"每盒顏色筆有 "+x+" 枝。"}; }
     ],
     div: [
       function(n){ var a=rp([[3,6],[4,9],[6,12]]), b=rp([[3,9],[5,14],[8,20]]);
@@ -2333,7 +2632,67 @@
         return {x:a*b,a:a,b:b,unit:"名",
           story:"學校把 "+XH+" 名學生平均分成 "+a+" 組，每組有 "+b+" 名學生。",
           hint:"學生合共的人數，除以組數，等於每組的人數。先列出方程。",
-          ans:"合共有學生 "+(a*b)+" 名。"}; }
+          ans:"合共有學生 "+(a*b)+" 名。"}; },
+      function(n){ var a=rp([[2,5],[3,7],[4,9]]), b=rp([[3,8],[4,10],[6,14]]);
+        return {x:a*b,a:a,b:b,unit:"塊",
+          story:n+"有 "+XH+" 塊餅乾，平均分給 "+a+" 位朋友，每位朋友得到 "+b+" 塊。",
+          hint:"餅乾合共的數量，除以朋友的人數，等於每位朋友得到的數量。先列出方程。",
+          ans:n+"原來有餅乾 "+(a*b)+" 塊。"}; },
+      function(n){ var a=rp([[2,4],[3,5],[3,6]]), b=rp([[15,35],[25,55],[40,90]]);
+        return {x:a*b,a:a,b:b,unit:"元",
+          story:n+"用 "+XH+" 元購買了 "+a+" 份相同的禮物，每份禮物售 "+b+" 元。",
+          hint:"購買禮物合共的金額，除以禮物的份數，等於每份禮物的售價。先列出方程。",
+          ans:n+"合共用去了 "+(a*b)+" 元。"}; },
+      function(n){ var a=rp([[3,5],[4,6],[4,6]]), b=rp([[4,6],[5,7],[6,8]]);
+        return {x:a*b,a:a,b:b,unit:"名",
+          story:"學校把 "+XH+" 名學生平均排成 "+a+" 行，每行有 "+b+" 名學生。",
+          hint:"學生合共的人數，除以行數，等於每行的人數。先列出方程。",
+          ans:"合共有學生 "+(a*b)+" 名。"}; },
+      function(n){ var a=rp([[2,3],[2,4],[3,4]]), b=rp([[100,200],[150,250],[180,250]]);
+        return {x:a*b,a:a,b:b,unit:"毫升",
+          story:"把 "+XH+" 毫升果汁平均倒入 "+a+" 個杯中，每杯有果汁 "+b+" 毫升。",
+          hint:"果汁合共的容量，除以杯的數量，等於每杯果汁的容量。先列出方程。",
+          ans:"果汁合共有 "+(a*b)+" 毫升。"}; },
+      function(n){ var a=rp([[3,6],[4,8],[5,10]]), b=rp([[6,15],[10,20],[15,25]]);
+        return {x:a*b,a:a,b:b,unit:"頁",
+          story:"一本故事書共有 "+XH+" 頁，"+n+"用 "+a+" 日閱讀完畢，每日閱讀 "+b+" 頁。",
+          hint:"故事書的總頁數，除以閱讀的日數，等於每日閱讀的頁數。先列出方程。",
+          ans:"故事書共有 "+(a*b)+" 頁。"}; },
+      function(n){ var a=rp([[2,5],[3,7],[4,9]]), b=rp([[3,6],[4,8],[5,10]]);
+        return {x:a*b,a:a,b:b,unit:"個",
+          story:"把 "+XH+" 個蘋果平均放入 "+a+" 個袋中，每袋有 "+b+" 個蘋果。",
+          hint:"蘋果合共的數量，除以袋數，等於每袋蘋果的數量。先列出方程。",
+          ans:"蘋果合共有 "+(a*b)+" 個。"}; },
+      function(n){ var a=rp([[2,4],[3,5],[3,6]]), b=rp([[2,3],[2,4],[3,5]]);
+        return {x:a*b,a:a,b:b,unit:"米",
+          story:"一匹布長 "+XH+" 米，平均剪成 "+a+" 塊，每塊長 "+b+" 米。",
+          hint:"布合共的長度，除以塊數，等於每塊的長度。先列出方程。",
+          ans:"一匹布原來長 "+(a*b)+" 米。"}; },
+      function(n){ var a=rp([[2,5],[3,7],[4,9]]), b=rp([[3,8],[4,10],[6,14]]);
+        return {x:a*b,a:a,b:b,unit:"粒",
+          story:"把 "+XH+" 粒種子平均種在 "+a+" 個花盆中，每個花盆種了 "+b+" 粒種子。",
+          hint:"種子合共的數量，除以花盆的數量，等於每個花盆種了的數量。先列出方程。",
+          ans:"種子合共有 "+(a*b)+" 粒。"}; },
+      function(n){ var a=rp([[2,5],[3,7],[4,9]]), b=rp([[4,8],[6,10],[8,12]]);
+        return {x:a*b,a:a,b:b,unit:"隻",
+          story:"把 "+XH+" 隻雞蛋平均放入 "+a+" 個盒中，每盒有 "+b+" 隻雞蛋。",
+          hint:"雞蛋合共的數量，除以盒數，等於每盒雞蛋的數量。先列出方程。",
+          ans:"雞蛋合共有 "+(a*b)+" 隻。"}; },
+      function(n){ var a=rp([[2,5],[3,7],[4,10]]), b=rp([[4,8],[5,11],[7,15]]);
+        return {x:a*b,a:a,b:b,unit:"元",
+          story:n+"乘搭港鐵合共付了車費 "+XH+" 元，乘搭了 "+a+" 程，每程車費是 "+b+" 元。",
+          hint:"車費合共的金額，除以程數，等於每程車費。先列出方程。",
+          ans:n+"合共付了車費 "+(a*b)+" 元。"}; },
+      function(n){ var a=rp([[4,8],[6,12],[8,15]]), b=rp([[2,4],[2,5],[3,6]]);
+        return {x:a*b,a:a,b:b,unit:"本",
+          story:"老師把 "+XH+" 本練習簿平均分給 "+a+" 名學生，每名學生得到 "+b+" 本。",
+          hint:"練習簿合共的數量，除以學生的人數，等於每名學生得到的數量。先列出方程。",
+          ans:"練習簿合共有 "+(a*b)+" 本。"}; },
+      function(n){ var a=rp([[2,4],[2,6],[3,8]]), b=rp([[6,12],[8,12],[12,24]]);
+        return {x:a*b,a:a,b:b,unit:"罐",
+          story:"把 "+XH+" 罐汽水平均放入 "+a+" 個箱中，每箱有 "+b+" 罐汽水。",
+          hint:"汽水合共的數量，除以箱數，等於每箱汽水的數量。先列出方程。",
+          ans:"汽水合共有 "+(a*b)+" 罐。"}; }
     ]
   };
   var lastWordKey = "";
@@ -2380,13 +2739,17 @@
     });
     document.body.classList.toggle("playing", name === "game");
     if(name !== "game") window.scrollTo(0,0);
+    if(name === "start") updatePracticeUI();
   }
-  function startGame(code){
+  function startGame(code, practiceStage){
     code = normalizeCode(code);
     clearTimers();
     RANKS = CLASSES[heroClass].ranks;
+    var practice = (practiceStage == null ? null : practiceStage);
     state = {
-      player: code, cls: heroClass, stage: 0, rank: 0, score: 0,
+      player: code, cls: heroClass,
+      stage: practice || 0, rank: practice || 0, score: 0,
+      practice: practice,
       hearts: CLASSES[heroClass].hearts, maxHearts: CLASSES[heroClass].hearts,
       combo: 0, bestCombo: 0, attempts: 0, correctAnswers: 0,
       questionsSeen: 0, firstTryCorrect: 0,
@@ -2400,7 +2763,7 @@
     showScreen("game");
     updateHeroFigure();
     updateHUD();
-    showStageIntro(0, false);
+    showStageIntro(state.stage, false);
   }
   function showStageIntro(idx, healed, rankUpFrom){
     var s = STAGES[idx];
@@ -2431,10 +2794,12 @@
     } else {
       card.classList.remove("rankup");
       ceremony.classList.add("hidden");
-      $("overlay-kicker").textContent = "第 " + (idx+1) + " 關 · " + s.place
+      $("overlay-kicker").textContent = (state.practice != null ? "練習模式 · " : "")
+        + "第 " + (idx+1) + " 關 · " + s.place
         + " · Rank " + RANKS[state.rank].letter + " " + RANKS[state.rank].title;
       $("overlay-title").textContent = s.name;
-      $("overlay-text").textContent = s.intro + (healed ? " 過關獎勵：回復 1 格生命值！" : "");
+      $("overlay-text").textContent = s.intro + (healed ? " 過關獎勵：回復 1 格生命值！" : "")
+        + (state.practice != null ? " 這是練習模式，集中加強這一類題目，分數不計入排行榜。" : "");
     }
     $("overlay-fig").innerHTML = monsterImg(idx, "idle");
     $("overlay-focus").innerHTML = "本關重點：" + s.focus;
@@ -2454,7 +2819,8 @@
   function setupArena(){
     var s = STAGES[state.stage];
     decorateArena(state.stage);
-    $("place-tag").textContent = "第 " + (state.stage+1) + " 關 · " + s.place;
+    $("place-tag").textContent = (state.practice != null ? "練習 · " : "")
+      + "第 " + (state.stage+1) + " 關 · " + s.place;
     $("monster-name").textContent = s.name;
     setMonsterPose("idle");
     var mon = $("fighter-monster"), hero = $("fighter-hero");
@@ -2516,9 +2882,13 @@
     $("hud-combo").textContent = state.combo;
     $("hud-combo-chip").classList.toggle("hidden", state.combo < 2);
     var dots = "";
-    for(var j=0;j<STAGES.length;j++){
-      var cls = j < state.stage ? "done" : (j === state.stage ? "cur" : "");
-      dots += '<i class="' + cls + '">' + (j < state.stage ? "✓" : (j+1)) + '</i>';
+    if(state.practice != null){
+      dots = '<i class="cur">' + (state.stage+1) + '</i>';
+    } else {
+      for(var j=0;j<STAGES.length;j++){
+        var cls = j < state.stage ? "done" : (j === state.stage ? "cur" : "");
+        dots += '<i class="' + cls + '">' + (j < state.stage ? "✓" : (j+1)) + '</i>';
+      }
     }
     $("stage-dots").innerHTML = dots;
     $("arena").classList.toggle("low-hp", state.hearts <= 2 && state.hearts > 0 && !state.finished);
@@ -3801,7 +4171,7 @@
     var stageBonus = 150;
     var exp = 30 + state.stage * 20;
     state.score += stageBonus;
-    var healed = !finalStage && state.hearts < state.maxHearts;
+    var healed = state.practice == null && !finalStage && state.hearts < state.maxHearts;
     if(healed) state.hearts++;
     updateHUD();
     if(mp && mp.mode === "coop") mpWriteProgress();   /* sync stage bonus */
@@ -3825,8 +4195,10 @@
       }
     }, 420);
     sfx(finalStage ? "win" : "clear");
-    /* Rank Up transform in the arena, then the ceremony overlay */
+    /* Rank Up transform in the arena, then the ceremony overlay
+       (practice stays at the stage's Rank and ends after one stage) */
     later(function(){
+      if(state.practice != null) return;
       state.rank = Math.min(5, oldRank + 1);
       arenaFlash(false);
       var hc2 = centerOf(hero);
@@ -3841,7 +4213,8 @@
       sfx("rankup");
     }, 1000);
     later(function(){
-      if(finalStage) showFinalRankUp(oldRank);
+      if(state.practice != null) gameOver(true);
+      else if(finalStage) showFinalRankUp(oldRank);
       else showStageIntro(state.stage + 1, healed, oldRank);
     }, 2150);
   }
@@ -3929,7 +4302,7 @@
       $("overlay").classList.add("hidden");
       state.paused = false;
       cleanupMp();
-      startGame(state.player);
+      startGame(state.player, state.practice);
     };
     $("overlay-home").onclick = function(){
       $("overlay").classList.add("hidden");
@@ -4038,6 +4411,28 @@
     $("stat-accuracy").textContent = accuracy + "%";
     $("stat-combo").textContent = "×" + state.bestCombo;
     $("stat-time").textContent = fmtTime(state.elapsed);
+    if(won && state.practice == null && !(mp && mp.mode === "versus"))
+      sessionCleared[state.player + "|" + state.cls] = true;
+    if(state.practice != null){
+      var ps = STAGES[state.practice];
+      $("end-fig").innerHTML = heroImg(state.rank, won ? "victory" : "hurt");
+      $("end-title").textContent = won
+        ? "練習完成，擊敗了" + ps.name + "！"
+        : "練習未完成，再接再厲！";
+      $("end-stars").style.display = won ? "" : "none";
+      $("end-rank").innerHTML = '<span class="rank-badge">' + RANKS[state.rank].letter
+        + '</span> Rank ' + RANKS[state.rank].letter + " · " + RANKS[state.rank].title
+        + "（" + RANKS[state.rank].gear + "）";
+      $("end-msg").textContent = won
+        ? "你完成了第 " + (state.practice+1) + " 關「" + ps.place + "」的練習，集中加強了這一類題目。可以選擇其他關卡繼續練習，或者進行完整冒險衝擊排行榜！"
+        : "你在第 " + (state.practice+1) + " 關「" + ps.place + "」的練習中落敗。請查看以下答錯的題目，記住逆運算的方法，再練習這一關！";
+      $("end-player").textContent = "玩家 " + state.player + " · " + classInfo().name
+        + " · " + DIFFS[difficulty].label + "難度 · 練習模式 · 第 " + (state.practice+1) + " 關";
+    }
+    $("btn-again").textContent = state.practice != null ? "再練習這一關" : "再玩一次";
+    $("btn-practice-end").textContent = state.practice != null ? "選擇其他關卡練習" : "選擇關卡練習";
+    $("btn-practice-end").classList.toggle("hidden",
+      !!mp || !isCleared(state.player, state.cls));
     var wrap = $("review-wrap");
     if(state.mistakes.length === 0){
       wrap.innerHTML = '<div class="perfect-note">全程沒有答錯任何一題，表現完美！</div>';
@@ -4079,7 +4474,7 @@
   $("btn-again").addEventListener("click", function(){
     ensureAudio();
     if(mp){ cleanupMp(); startBGM("title"); showScreen("start"); return; }
-    startGame(state ? state.player : "訪客");
+    startGame(state ? state.player : "訪客", state ? state.practice : null);
   });
   $("btn-home").addEventListener("click", function(){
     cleanupMp(); startBGM("title"); showScreen("start");
@@ -4089,7 +4484,8 @@
   /* ================= Online: leaderboard + link play =================
      Firestore (equation-hero-game). Students are identified only by
      class + number, as everywhere else in the game.
-     - leaderboard/{code}: one document per student, best score kept.
+     - leaderboard/{code}: one document per student, best single-game
+       score plus cumulative totalScore, plays and clearedJobs.
      - sessions/{auto-id}: one document per finished single-player
        game, read by the teacher page (teacher.html) after the
        teacher signs in with Firebase Authentication.
@@ -4166,6 +4562,7 @@
      the result card and leaderboard are unaffected either way. */
   function recordSession(won, stars){
     if(mp || !state || state.sessionRecorded) return;
+    if(state.practice != null) return;   /* practice stays out of teacher stats */
     if(!validCode(state.player)) return;
     var d = fb();
     if(!d) return;
@@ -4185,12 +4582,54 @@
     }).catch(function(){ /* teacher record is best-effort */ });
   }
 
-  /* ---------- leaderboard ---------- */
+  /* ---------- leaderboard: single best + cumulative ----------
+     leaderboard/{code} keeps the best single-game run (score etc.)
+     plus totalScore (every finished game adds its score), plays
+     (finished-game count) and clearedJobs (jobs cleared with, which
+     unlocks stage-select practice). Older documents without the new
+     fields are seeded from their best score on the next game. If the
+     Firestore rules have not been updated yet, the new-field write is
+     rejected and we fall back to the old best-only write, so scores
+     are never lost. Practice runs never touch the leaderboard. */
+  function isCleared(code, cls){
+    if(sessionCleared[code + "|" + cls]) return true;
+    return clearedCache.code === code && clearedCache.jobs.indexOf(cls) >= 0;
+  }
+  function refreshCleared(){
+    var code = normalizeCode(codeInput.value);
+    if(!validCode(code)){ updatePracticeUI(); return; }
+    if(clearedCache.code === code){ updatePracticeUI(); return; }
+    var d = fb();
+    if(!d){ updatePracticeUI(); return; }
+    d.collection("leaderboard").doc(code).get().then(function(snap){
+      var jobs = (snap.exists && Array.isArray(snap.data().clearedJobs))
+        ? snap.data().clearedJobs : [];
+      clearedCache = { code: code, jobs: jobs };
+      updatePracticeUI();
+    }).catch(function(){ updatePracticeUI(); });
+  }
+  function updatePracticeUI(){
+    var btn = $("btn-practice");
+    if(!btn) return;
+    var code = normalizeCode(codeInput.value);
+    var who = validCode(code) ? code : "訪客";
+    var ok = isCleared(who, heroClass);
+    btn.classList.toggle("hidden", !ok);
+    if(ok) btn.innerHTML = "選擇關卡練習<small>已用" + CLASSES[heroClass].name
+      + "通關 · 集中練習自己的弱項</small>";
+  }
   function submitLeaderboard(won, stars){
     var el = $("lb-status");
     if(!el || !state) return;
+    if(state.practice != null){
+      el.textContent = "練習模式的分數不計入單次最高分和累積分數排行榜。";
+      return;
+    }
+    var clearedRun = won && !(mp && mp.mode === "versus");
     if(!validCode(state.player)){
-      el.textContent = "輸入班別學號完成遊戲，成績便會登上全級排行榜。";
+      el.textContent = clearedRun
+        ? "恭喜通關！輸入班別學號完成遊戲，成績便會登上全級排行榜；你也可以選擇關卡練習弱項。"
+        : "輸入班別學號完成遊戲，成績便會登上全級排行榜。";
       return;
     }
     var d = fb();
@@ -4199,7 +4638,7 @@
       return;
     }
     el.textContent = "正在上載成績至排行榜……";
-    var payload = {
+    var run = {
       code: state.player,
       score: Math.min(100000, state.score),
       accuracy: state.attempts
@@ -4213,12 +4652,50 @@
     };
     var ref = d.collection("leaderboard").doc(state.player);
     ref.get().then(function(snap){
-      if(snap.exists && (snap.data().score || 0) >= payload.score){
-        el.textContent = "排行榜保留你較高的紀錄：" + snap.data().score + " 分。";
-        return null;
-      }
-      return ref.set(payload).then(function(){
-        el.textContent = "成績已上載至全級排行榜！";
+      var old = snap.exists ? snap.data() : null;
+      var isBest = !old || run.score > (old.score || 0);
+      var best = isBest ? run : {
+        code: state.player,
+        score: old.score || 0,
+        accuracy: old.accuracy || 0,
+        combo: old.combo || 0,
+        time: old.time || 0,
+        stars: old.stars || 0,
+        difficulty: old.difficulty || run.difficulty,
+        job: old.job || run.job,
+        updatedAt: serverTs()
+      };
+      var total = (old
+        ? (old.totalScore != null ? old.totalScore : (old.score || 0)) : 0)
+        + run.score;
+      var plays = (old ? (old.plays != null ? old.plays : 1) : 0) + 1;
+      var jobs = (old && Array.isArray(old.clearedJobs))
+        ? old.clearedJobs.slice() : [];
+      if(clearedRun && jobs.indexOf(state.cls) < 0) jobs.push(state.cls);
+      var payload = {};
+      Object.keys(best).forEach(function(k){ payload[k] = best[k]; });
+      payload.totalScore = total;
+      payload.plays = plays;
+      payload.clearedJobs = jobs;
+      payload.updatedAt = serverTs();
+      return ref.set(payload, { merge:true }).then(function(){
+        clearedCache = { code: state.player, jobs: jobs };
+        el.textContent = (isBest && old
+            ? "新紀錄！單次最高分更新為 " + run.score + " 分。"
+            : "單次最高分：" + best.score + " 分。")
+          + " 本次 " + run.score + " 分已加入累積分數，累積總分 " + total
+          + " 分（已完成 " + plays + " 次遊戲）。"
+          + (clearedRun ? " 你已通關，之後用同一職業可以選擇關卡練習弱項。" : "");
+      }).catch(function(){
+        /* Rules not updated yet: keep the old best-only behaviour. */
+        var note = "累積分數和通關紀錄待老師更新排行榜設定後開始計算。";
+        if(!isBest){
+          el.textContent = "排行榜保留你較高的單次紀錄：" + best.score + " 分。" + note;
+          return null;
+        }
+        return ref.set(run, { merge:true }).then(function(){
+          el.textContent = "單次最高分已上載至全級排行榜！" + note;
+        });
       });
     }).catch(function(){
       el.textContent = "排行榜上載失敗，請檢查網絡後再玩一次；成績卡仍然有效。";
@@ -4226,48 +4703,190 @@
   }
   function openLeaderboard(){
     $("lb-modal").classList.remove("hidden");
+    syncLbTabs();
     loadLeaderboard();
+  }
+  function syncLbTabs(){
+    document.querySelectorAll("[data-lbtab]").forEach(function(b){
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-lbtab") === lbTab ? "true" : "false");
+    });
   }
   function loadLeaderboard(){
     var list = $("lb-list"), msg = $("lb-msg");
-    list.innerHTML = "";
     var d = fb();
     if(!d){
+      list.innerHTML = "";
       msg.textContent = "未能連接排行榜，請檢查網絡後再試。單人模式照常可以玩。";
       return;
     }
     msg.textContent = "正在載入排行榜……";
-    d.collection("leaderboard").orderBy("score", "desc").limit(60).get()
+    /* One fetch serves both boards and finds your exact rank;
+       the whole year level is about a hundred students. */
+    d.collection("leaderboard").limit(300).get()
     .then(function(qs){
-      if(qs.empty){
-        msg.textContent = "排行榜暫時未有紀錄。輸入班別學號完成遊戲，你便是第一名！";
-        return;
-      }
-      msg.textContent = "全級頭 30 名（每位學生保留最高分）";
-      var mine = applyNormalizedCode();
-      var html = '<table class="lb-table"><thead><tr><th>名次</th><th>編號</th>'
-        + '<th>分數</th><th>答對率</th><th>難度</th><th>職業</th></tr></thead><tbody>';
-      var i = 0;
+      lbRows = [];
       qs.forEach(function(doc){
         var r = doc.data();
-        if(!validCode(r.code) || i >= 30) return;
-        i++;
-        html += '<tr' + (r.code === mine ? ' class="me"' : '') + '><td>' + i
-          + '</td><td>' + esc(r.code) + '</td><td>' + esc(r.score)
-          + '</td><td>' + esc(r.accuracy) + '%</td><td>' + diffLabel(r.difficulty)
-          + '</td><td>' + (CLASSES[r.job] ? CLASSES[r.job].name : "") + '</td></tr>';
+        if(!validCode(r.code)) return;
+        lbRows.push({
+          code: r.code,
+          score: r.score || 0,
+          accuracy: r.accuracy || 0,
+          difficulty: r.difficulty,
+          job: r.job,
+          total: r.totalScore != null ? r.totalScore : (r.score || 0),
+          plays: r.plays != null ? r.plays : 1
+        });
       });
-      list.innerHTML = html + "</tbody></table>";
+      renderLeaderboard();
     }).catch(function(){
+      list.innerHTML = "";
       msg.textContent = "排行榜載入失敗，請檢查網絡後再試。單人模式照常可以玩。";
     });
   }
+  function renderLeaderboard(){
+    var list = $("lb-list"), msg = $("lb-msg");
+    if(!lbRows) return;
+    var total = lbTab === "total";
+    msg.textContent = total
+      ? "全級頭 30 名 · 每次完成遊戲，分數都會加入累積總分"
+      : "全級頭 30 名 · 每位學生保留單次遊戲的最高分";
+    if(!lbRows.length){
+      list.innerHTML = "";
+      msg.textContent = "排行榜暫時未有紀錄。輸入班別學號完成遊戲，你便是第一名！";
+      return;
+    }
+    var rows = lbRows.slice().sort(function(a, b){
+      if(total) return b.total - a.total || a.plays - b.plays
+        || (a.code < b.code ? -1 : 1);
+      return b.score - a.score || b.accuracy - a.accuracy
+        || (a.code < b.code ? -1 : 1);
+    });
+    var mine = (state && validCode(state.player))
+      ? state.player : normalizeCode(codeInput.value);
+    function meta(r){
+      var job = CLASSES[r.job] ? CLASSES[r.job].name : "";
+      return total
+        ? "已完成 " + r.plays + " 次" + (job ? " · " + job : "")
+        : "答對率 " + r.accuracy + "% · " + diffLabel(r.difficulty)
+          + (job ? " · " + job : "");
+    }
+    function val(r){ return total ? r.total : r.score; }
+    var html = "";
+    /* Podium: 2nd, 1st, 3rd */
+    var order = [1, 0, 2].filter(function(i){ return rows[i]; });
+    html += '<div class="podium">' + order.map(function(i){
+      var r = rows[i], rank = i + 1;
+      return '<div class="pod p' + rank + (r.code === mine ? " me" : "") + '">'
+        + '<div class="pod-fig">' + heroImg(5, "victory",
+            CLASSES[r.job] ? r.job : "warrior") + '</div>'
+        + '<div class="medal">' + rank + '</div>'
+        + '<div class="pod-code">' + esc(r.code) + '</div>'
+        + '<div class="pod-score">' + esc(val(r)) + '</div>'
+        + '<div class="pod-meta">' + esc(meta(r)) + '</div>'
+        + '<div class="pod-block">' + rank + '</div></div>';
+    }).join("") + '</div>';
+    html += '<div class="lb-rows">';
+    for(var i = 3; i < Math.min(30, rows.length); i++){
+      var r = rows[i], rank = i + 1;
+      html += '<div class="lb-row' + (rank <= 10 ? " top10" : "")
+        + (r.code === mine ? " me" : "") + '">'
+        + '<div class="rk">' + rank + '</div>'
+        + '<div class="who">' + esc(r.code) + (r.code === mine ? "（你）" : "")
+        + '<small>' + esc(meta(r)) + '</small></div>'
+        + '<div class="sc">' + esc(val(r)) + '<small>分</small></div></div>';
+    }
+    html += '</div>';
+    list.innerHTML = html;
+    /* Your own standing, pinned below if outside the top 30 */
+    var ownIdx = -1;
+    rows.forEach(function(r, i){ if(r.code === mine) ownIdx = i; });
+    var own = $("lb-own");
+    if(ownIdx >= 30){
+      own.textContent = "你的名次：第 " + (ownIdx + 1) + " 名（" + mine + "）· "
+        + (total ? "累積總分 " : "單次最高分 ") + val(rows[ownIdx]) + " 分，繼續努力，衝入頭 30 名！";
+      own.classList.remove("hidden");
+    } else if(ownIdx >= 0){
+      own.textContent = "你目前排第 " + (ownIdx + 1) + " 名（" + mine + "），"
+        + (total ? "累積總分 " : "單次最高分 ") + val(rows[ownIdx]) + " 分！";
+      own.classList.remove("hidden");
+    } else {
+      own.classList.add("hidden");
+    }
+  }
+  document.querySelectorAll("[data-lbtab]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      lbTab = btn.getAttribute("data-lbtab");
+      syncLbTabs();
+      sfx("select");
+      if(lbRows) renderLeaderboard(); else loadLeaderboard();
+    });
+  });
   $("btn-leaderboard").addEventListener("click", function(){
     ensureAudio(); sfx("select"); openLeaderboard();
   });
   $("btn-lb-refresh").addEventListener("click", loadLeaderboard);
   $("btn-lb-close").addEventListener("click", function(){
     $("lb-modal").classList.add("hidden"); sfx("confirm");
+  });
+
+  /* ---------- stage-select practice ---------- */
+  var practiceCode = "訪客";
+  function openPractice(code){
+    practiceCode = code;
+    $("practice-sub").textContent = "你已用" + CLASSES[heroClass].name
+      + "通關。選擇想加強的關卡，集中練習自己的弱項；練習分數不計入排行榜。";
+    $("stage-grid").innerHTML = STAGES.map(function(st, i){
+      return '<button type="button" class="stage-card" data-stage="' + i + '">'
+        + '<span class="st-fig">' + monsterImg(i, "idle") + '</span>'
+        + '<span class="st-main"><span class="st-title">第 ' + (i+1) + ' 關 · '
+        + st.place + ' · ' + st.name + '</span>'
+        + '<span class="st-focus" style="display:block">' + st.focus
+        + ' · 答對 ' + st.hp + ' 題擊敗</span></span>'
+        + '<span class="st-go">練習 ›</span></button>';
+    }).join("");
+    document.querySelectorAll("#stage-grid .stage-card").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        ensureAudio(); sfx("confirm");
+        $("practice-modal").classList.add("hidden");
+        startGame(practiceCode, Number(btn.getAttribute("data-stage")));
+      });
+    });
+    $("practice-modal").classList.remove("hidden");
+  }
+  $("btn-practice").addEventListener("click", function(){
+    ensureAudio();
+    var code = applyNormalizedCode();
+    var who = validCode(code) ? code : "訪客";
+    if(code && !validCode(code)){
+      $("code-error").textContent =
+        "格式不正確，應如 5B30；一位學號可輸入 5B1，系統會自動改為 5B01。";
+      codeInput.focus();
+      sfx("wrong");
+      return;
+    }
+    if(!isCleared(who, heroClass)){
+      updatePracticeUI();
+      $("code-error").textContent = "此編號尚未用" + CLASSES[heroClass].name
+        + "通關，通關後便可選擇關卡練習。";
+      sfx("wrong");
+      return;
+    }
+    sfx("select");
+    openPractice(who);
+  });
+  $("btn-practice-end").addEventListener("click", function(){
+    ensureAudio(); sfx("select");
+    if(state) openPractice(state.player);
+  });
+  $("btn-practice-full").addEventListener("click", function(){
+    ensureAudio(); sfx("confirm");
+    $("practice-modal").classList.add("hidden");
+    startGame(practiceCode);
+  });
+  $("btn-practice-close").addEventListener("click", function(){
+    $("practice-modal").classList.add("hidden"); sfx("confirm");
   });
 
   /* ---------- link play: lobby ---------- */
