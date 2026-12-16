@@ -82,6 +82,15 @@
   .stat{background:var(--card-2);border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
   .stat .v{font-size:clamp(19px,3.4vw,26px);font-weight:900;color:var(--teal-dark)}
   .stat .l{font-size:13px;font-weight:900;color:var(--ink-soft);margin-top:2px}
+  /* ---------- class quick filter ---------- */
+  .class-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+  .class-filter-label{font-size:13px;font-weight:900;color:var(--ink-soft)}
+  .class-filter button{
+    border:2px solid var(--line);background:var(--card-2);color:var(--ink-soft);
+    border-radius:999px;padding:9px 16px;font-size:15.5px;font-weight:900;
+  }
+  .class-filter button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .class-filter .cf-count{font-size:13px;font-weight:800;opacity:.85;margin-left:4px}
   .status{margin:14px 2px 0;font-weight:800;color:var(--ink-soft);line-height:1.6;font-size:14.5px}
   .status.bad{color:var(--red)}
   /* ---------- tabs ---------- */
@@ -152,7 +161,7 @@
       <div class="toolbar">
         <div class="field">
           <label for="filter-class">班別</label>
-          <select id="filter-class"><option value="">全部班別</option></select>
+          <select id="filter-class"><option value="">全部班別</option><option value="5A">5A 班</option><option value="5B">5B 班</option><option value="5C">5C 班</option><option value="5D">5D 班</option></select>
         </div>
         <div class="field">
           <label for="filter-code">搜尋編號</label>
@@ -176,11 +185,20 @@
         <button class="btn btn-accent" id="btn-export-sessions" type="button">匯出逐次紀錄（Excel）</button>
       </div>
 
+      <div class="class-filter" role="group" aria-label="按班別篩選">
+        <span class="class-filter-label">只看某一班</span>
+        <button type="button" data-class="" aria-pressed="true">全部班別<span class="cf-count" id="cf-count-all"></span></button>
+        <button type="button" data-class="5A" aria-pressed="false">5A 班<span class="cf-count" id="cf-count-5A"></span></button>
+        <button type="button" data-class="5B" aria-pressed="false">5B 班<span class="cf-count" id="cf-count-5B"></span></button>
+        <button type="button" data-class="5C" aria-pressed="false">5C 班<span class="cf-count" id="cf-count-5C"></span></button>
+        <button type="button" data-class="5D" aria-pressed="false">5D 班<span class="cf-count" id="cf-count-5D"></span></button>
+      </div>
+
       <div class="stats">
-        <div class="stat"><div class="v" id="stat-students">—</div><div class="l">學生人數</div></div>
-        <div class="stat"><div class="v" id="stat-plays">—</div><div class="l">遊玩總次數</div></div>
-        <div class="stat"><div class="v" id="stat-time">—</div><div class="l">總遊玩時數</div></div>
-        <div class="stat"><div class="v" id="stat-wins">—</div><div class="l">通關總次數</div></div>
+        <div class="stat"><div class="v" id="stat-students">—</div><div class="l" id="stat-students-label">學生人數</div></div>
+        <div class="stat"><div class="v" id="stat-plays">—</div><div class="l" id="stat-plays-label">遊玩總次數</div></div>
+        <div class="stat"><div class="v" id="stat-time">—</div><div class="l" id="stat-time-label">總遊玩時數</div></div>
+        <div class="stat"><div class="v" id="stat-wins">—</div><div class="l" id="stat-wins-label">通關總次數</div></div>
       </div>
 
       <p class="status" id="status" role="status">正在載入紀錄……</p>
@@ -441,13 +459,39 @@
   }
 
   function buildClassFilter(){
-    var sel = $("filter-class"), current = sel.value, seen = {};
+    var sel = $("filter-class"), current = sel.value;
+    /* A、B、C、D 四班永遠可選，即使該班暫時未有學生玩過，
+       老師也可以只看該班，確認玩過人數為 0。 */
+    var seen = {"5A":true, "5B":true, "5C":true, "5D":true};
     sessions.forEach(function(s){ seen[classOf(s.code)] = true; });
     var classes = Object.keys(seen).sort();
     sel.innerHTML = '<option value="">全部班別</option>' + classes.map(function(c){
       return '<option value="' + esc(c) + '">' + esc(c) + ' 班</option>';
     }).join("");
     if(classes.indexOf(current) !== -1) sel.value = current;
+  }
+
+  /* 每班玩過人數（不重複計算同一學生），顯示在班別按鈕上；
+     按鈕與上方班別下拉選單同步。 */
+  function updateClassButtons(){
+    var byClass = {}, all = {};
+    sessions.forEach(function(s){
+      all[s.code] = true;
+      (byClass[classOf(s.code)] = byClass[classOf(s.code)] || {})[s.code] = true;
+    });
+    var current = $("filter-class").value;
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".class-filter button[data-class]"),
+      function(btn){
+        var cls = btn.getAttribute("data-class");
+        btn.setAttribute("aria-pressed", cls === current ? "true" : "false");
+        var el = $("cf-count-" + (cls || "all"));
+        if(el){
+          var n = cls ? Object.keys(byClass[cls] || {}).length
+                      : Object.keys(all).length;
+          el.textContent = "· " + n + " 人玩過";
+        }
+      });
   }
 
   /* ---------- rendering ---------- */
@@ -462,20 +506,31 @@
     $("stat-time").textContent = fmtDuration(totalTime);
     $("stat-wins").textContent = wins;
 
+    var cls = $("filter-class").value;
+    var q = normalizeQuery($("filter-code").value);
+    /* 只看某一班時，統計標籤寫明該班，名單亦只顯示該班學生。 */
+    $("stat-students-label").textContent = cls ? cls + " 班玩過人數" : "學生人數";
+    $("stat-plays-label").textContent = cls ? cls + " 班總遊玩次數" : "遊玩總次數";
+    $("stat-time-label").textContent = cls ? cls + " 班總遊玩時數" : "總遊玩時數";
+    $("stat-wins-label").textContent = cls ? cls + " 班通關總次數" : "通關總次數";
+    updateClassButtons();
+
     if(sessions.length === 0){
-      setStatus("暫時未有遊玩紀錄。學生以班別學號完成一局單人遊戲後，紀錄便會出現在這裏。");
+      setStatus(cls
+        ? cls + " 班暫時未有學生玩過，玩過人數為 0。學生以班別學號完成一局單人遊戲後，紀錄便會出現在這裏。"
+        : "暫時未有遊玩紀錄。學生以班別學號完成一局單人遊戲後，紀錄便會出現在這裏。");
     } else {
-      var cls = $("filter-class").value;
-      var q = normalizeQuery($("filter-code").value);
       var scope = (cls ? cls + " 班" : "全部班別") + (q ? "，編號包含「" + q + "」" : "");
-      setStatus("目前顯示：" + scope + "，共 " + rows.length + " 位學生、"
-        + list.length + " 條紀錄。"
+      setStatus("目前顯示：" + scope + "，共 " + rows.length + " 位學生玩過、"
+        + list.length + " 次遊玩紀錄。"
         + (truncated ? "（只載入最近 " + LIMIT + " 條紀錄。）" : ""));
     }
 
     /* overview table */
     if(rows.length === 0){
-      $("view-overview").innerHTML = '<div class="empty">沒有符合篩選條件的學生紀錄。</div>';
+      $("view-overview").innerHTML = '<div class="empty">'
+        + (cls && !q ? esc(cls) + " 班暫時未有學生玩過。" : "沒有符合篩選條件的學生紀錄。")
+        + "</div>";
     } else {
       var html = '<table><thead><tr>'
         + '<th>學生編號</th><th>班別</th><th class="num">遊玩次數</th>'
@@ -508,7 +563,9 @@
 
     /* per-session table (newest first) */
     if(list.length === 0){
-      $("view-sessions").innerHTML = '<div class="empty">沒有符合篩選條件的逐次紀錄。</div>';
+      $("view-sessions").innerHTML = '<div class="empty">'
+        + (cls && !q ? esc(cls) + " 班暫時未有逐次遊玩紀錄。" : "沒有符合篩選條件的逐次紀錄。")
+        + "</div>";
     } else {
       var h = '<table><thead><tr>'
         + '<th>日期時間</th><th>學生編號</th><th>班別</th><th class="num">分數</th>'
@@ -544,6 +601,14 @@
   $("tab-overview").addEventListener("click", function(){ showTab("overview"); });
   $("tab-sessions").addEventListener("click", function(){ showTab("sessions"); });
   $("filter-class").addEventListener("change", render);
+  Array.prototype.forEach.call(
+    document.querySelectorAll(".class-filter button[data-class]"),
+    function(btn){
+      btn.addEventListener("click", function(){
+        $("filter-class").value = btn.getAttribute("data-class");
+        render();
+      });
+    });
   $("filter-code").addEventListener("input", render);
   $("sort-by").addEventListener("change", render);
   $("btn-refresh").addEventListener("click", loadSessions);
