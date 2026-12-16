@@ -331,6 +331,7 @@
       sessions = [];
       qs.forEach(function(doc){
         var r = doc.data();
+        if(!/^[1-6][A-D][0-9]{2}$/.test(String(r.code || ""))) return;
         sessions.push({
           code: String(r.code || ""),
           playedAt: r.playedAt && r.playedAt.toDate ? r.playedAt.toDate() : null,
@@ -388,11 +389,17 @@
     return {warrior:"戰士", mage:"魔法師", archer:"弓箭手"}[k] || k || "—";
   }
   function classOf(code){ return code.slice(0, 2); }
+  /* 搜尋一位學號時同樣補零：5B1 → 5B01，與遊戲記錄一致。 */
+  function normalizeQuery(raw){
+    var q = String(raw == null ? "" : raw).trim().toUpperCase();
+    var m = q.match(/^([1-6])([A-D])([1-9])$/);
+    return m ? m[1] + m[2] + "0" + m[3] : q;
+  }
 
   /* ---------- filtering & aggregation ---------- */
   function filteredSessions(){
     var cls = $("filter-class").value;
-    var q = $("filter-code").value.trim().toUpperCase();
+    var q = normalizeQuery($("filter-code").value);
     return sessions.filter(function(s){
       if(cls && classOf(s.code) !== cls) return false;
       if(q && s.code.indexOf(q) === -1) return false;
@@ -459,7 +466,7 @@
       setStatus("暫時未有遊玩紀錄。學生以班別學號完成一局單人遊戲後，紀錄便會出現在這裏。");
     } else {
       var cls = $("filter-class").value;
-      var q = $("filter-code").value.trim().toUpperCase();
+      var q = normalizeQuery($("filter-code").value);
       var scope = (cls ? cls + " 班" : "全部班別") + (q ? "，編號包含「" + q + "」" : "");
       setStatus("目前顯示：" + scope + "，共 " + rows.length + " 位學生、"
         + list.length + " 條紀錄。"

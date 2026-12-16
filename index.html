@@ -2059,9 +2059,28 @@
     });
   });
   var codeInput = $("player-code");
+  /* 一位學號自動補零：5B1 → 5B01。顯示、成績卡、排行榜、
+     sessions 記錄與雙人連線全部使用補零後的編號。 */
+  function normalizeCode(raw){
+    var c = String(raw == null ? "" : raw).trim().toUpperCase();
+    var m = c.match(/^([1-6])([A-D])([1-9])$/);
+    return m ? m[1] + m[2] + "0" + m[3] : c;
+  }
+  function applyNormalizedCode(){
+    codeInput.value = normalizeCode(codeInput.value);
+    return codeInput.value;
+  }
+  var codePadTimer = null;
   codeInput.addEventListener("input", function(){
     codeInput.value = codeInput.value.toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,4);
     $("code-error").textContent = "";
+    /* 稍停輸入才補零，避免學生輸入兩位學號（例如 5B12）途中被改。 */
+    clearTimeout(codePadTimer);
+    codePadTimer = setTimeout(applyNormalizedCode, 900);
+  });
+  codeInput.addEventListener("blur", function(){
+    clearTimeout(codePadTimer);
+    applyNormalizedCode();
   });
   codeInput.addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); tryStart(false); }
@@ -2072,9 +2091,11 @@
     ensureAudio();
     var code = "訪客";
     if(!skip){
-      code = codeInput.value.trim().toUpperCase();
-      if(!/^[1-6][A-Z][0-9]{2}$/.test(code)){
-        $("code-error").textContent = "格式不正確，應如 5A12：年級 + 班別字母 + 兩位學號。";
+      code = applyNormalizedCode();
+      if(!/^[1-6][A-D][0-9]{2}$/.test(code)){
+        $("code-error").textContent = /^[1-6][E-Z][0-9]{1,2}$/.test(code)
+          ? "班別不正確：只有 A、B、C、D 四班，請輸入正確的班別和學號（例如 5B30）。"
+          : "格式不正確，應如 5B30；一位學號可輸入 5B1，系統會自動改為 5B01。";
         codeInput.focus();
         sfx("wrong");
         return;
@@ -2306,6 +2327,7 @@
     if(name !== "game") window.scrollTo(0,0);
   }
   function startGame(code){
+    code = normalizeCode(code);
     clearTimers();
     RANKS = CLASSES[heroClass].ranks;
     state = {
@@ -4047,7 +4069,7 @@
   function diffKey(){ return difficulty === "hard" ? "challenge" : difficulty; }
   function diffFromKey(k){ return k === "challenge" ? "hard" : (DIFFS[k] ? k : "normal"); }
   function diffLabel(k){ return {easy:"簡單", normal:"普通", challenge:"挑戰"}[k] || ""; }
-  function validCode(c){ return /^[1-6][A-Z][0-9]{2}$/.test(c || ""); }
+  function validCode(c){ return /^[1-6][A-D][0-9]{2}$/.test(c || ""); }
   function esc(t){
     return String(t == null ? "" : t).replace(/[&<>"']/g, function(ch){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
@@ -4160,20 +4182,21 @@
       return;
     }
     msg.textContent = "正在載入排行榜……";
-    d.collection("leaderboard").orderBy("score", "desc").limit(30).get()
+    d.collection("leaderboard").orderBy("score", "desc").limit(60).get()
     .then(function(qs){
       if(qs.empty){
         msg.textContent = "排行榜暫時未有紀錄。輸入班別學號完成遊戲，你便是第一名！";
         return;
       }
       msg.textContent = "全級頭 30 名（每位學生保留最高分）";
-      var mine = codeInput.value.trim().toUpperCase();
+      var mine = applyNormalizedCode();
       var html = '<table class="lb-table"><thead><tr><th>名次</th><th>編號</th>'
         + '<th>分數</th><th>答對率</th><th>難度</th><th>職業</th></tr></thead><tbody>';
       var i = 0;
       qs.forEach(function(doc){
-        i++;
         var r = doc.data();
+        if(!validCode(r.code) || i >= 30) return;
+        i++;
         html += '<tr' + (r.code === mine ? ' class="me"' : '') + '><td>' + i
           + '</td><td>' + esc(r.code) + '</td><td>' + esc(r.score)
           + '</td><td>' + esc(r.accuracy) + '%</td><td>' + diffLabel(r.difficulty)
@@ -4230,11 +4253,11 @@
     });
   });
   function requireCode(){
-    var code = codeInput.value.trim().toUpperCase();
+    var code = applyNormalizedCode();
     if(!validCode(code)){
       closeMp();
       $("code-error").textContent =
-        "雙人連線需要班別學號：請先輸入編號（例如 5A12），再按「雙人連線」。";
+        "雙人連線需要班別學號：請先輸入編號（只有 A、B、C、D 四班，例如 5B30；5B1 會自動改為 5B01），再按「雙人連線」。";
       codeInput.focus();
       sfx("wrong");
       return null;
