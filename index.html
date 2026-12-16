@@ -386,7 +386,7 @@
   .hint-btn:disabled{opacity:.45;cursor:default}
   @media(prefers-color-scheme:dark){.hint-btn{color:#8a5a00}}
   .eq-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px;flex-wrap:wrap}
-  .eq-label{font-size:13.5px;font-weight:900;color:var(--ink-soft);white-space:nowrap}
+  .eq-label{font-size:18px;font-weight:900;color:var(--ink-soft);white-space:nowrap;letter-spacing:.03em}
   .equation{
     text-align:center;font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;
     font-size:clamp(36px,9.5vw,54px);letter-spacing:.02em;line-height:1.18}
@@ -415,7 +415,9 @@
   @media(max-width:430px){
     .question-card{padding:8px 11px 7px}
     .eq-row{gap:10px;flex-wrap:nowrap}
-    .eq-label{display:none}
+    .question-card:not(.word-mode) .eq-row{flex-wrap:wrap;row-gap:0}
+    .question-card:not(.word-mode) .eq-label{display:block;flex:0 0 100%;text-align:center;
+      font-size:17px;line-height:1.3}
     .equation{font-size:clamp(30px,9vw,42px);white-space:nowrap}
     .answer-box{min-width:84px;height:50px;font-size:28px}
     .answer-row .x-eq{font-size:22px}
@@ -628,7 +630,7 @@
      the arena flexes smaller so the whole game still fits one screen */
   .question-card.word-mode{padding:10px 14px 9px}
   .question-card.word-mode .eq-row{flex-direction:column;align-items:stretch;gap:5px;margin-top:5px;flex-wrap:nowrap}
-  .question-card.word-mode .eq-label{display:block;color:#ffe9a8;font-size:13px;letter-spacing:.05em}
+  .question-card.word-mode .eq-label{display:block;color:#ffe9a8;font-size:16.5px;letter-spacing:.05em}
   .equation.word{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
     font-size:19px;font-weight:700;line-height:1.6;letter-spacing:0;text-align:left;white-space:normal}
   .question-card.word-mode .answer-row{align-self:flex-end}
@@ -660,6 +662,22 @@
     .question-card.word-mode .answer-box{height:40px;min-width:72px;font-size:23px}
     #screen-game.word-stage .key,#screen-game.word-stage .attack-btn{height:40px}
   }
+
+  /* Division equations are always written as fractions: numerator over a
+     horizontal bar over denominator, in every place an equation appears */
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+    margin:0 .14em;line-height:1.08;text-align:center}
+  .frac-n,.frac-d{padding:0 .22em;font-size:.8em}
+  .frac-n{border-bottom:.06em solid currentColor;padding-bottom:.05em}
+  .frac-d{padding-top:.05em}
+  .frac .x{font-style:italic;font-family:Georgia,"Times New Roman",serif}
+  /* the stacked fraction is taller than one text line, so ease the equation
+     size down a little to keep the one-screen layout */
+  .equation.has-frac{font-size:clamp(32px,8.5vw,46px)}
+  @media(max-width:430px){.equation.has-frac{font-size:clamp(27px,8vw,37px)}}
+  @media(min-width:860px){.equation.has-frac{font-size:46px}}
+  @media(orientation:landscape) and (max-height:540px){.equation.has-frac{font-size:32px}}
+  .hint-q.has-frac{font-size:clamp(23px,6.2vw,30px)}
 
   /* DQ overlay window */
   .overlay-card{background:linear-gradient(180deg,#14306e,#0a1c48);color:#fff;
@@ -746,6 +764,65 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}
   }
+
+  /* ================= Online: leaderboard + link play ================= */
+  .online-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .online-row .btn{margin-top:0;min-height:52px;font-size:16.5px}
+  .btn-lb{background:linear-gradient(180deg,#ffd94d,#f5b921);color:#5a3c00;
+    box-shadow:0 5px 0 #c98a06,0 10px 20px rgba(245,185,33,.35)}
+  .btn-mp{background:linear-gradient(180deg,#3b5bdb,#2743a8);color:#fff;
+    box-shadow:0 5px 0 #16265e,0 10px 20px rgba(39,67,168,.4)}
+  .online-note{margin:8px 2px 0;font-size:13px;color:var(--ink-soft);line-height:1.6;text-align:center}
+  #mp-bar{flex:0 0 auto;display:flex;justify-content:center}
+  #mp-bar .mp-pill{background:linear-gradient(180deg,#14306e,#0a1c48);color:#fff;
+    border:2px solid #fff;box-shadow:0 0 0 2px #0a1c48,0 4px 10px rgba(0,0,0,.35);
+    border-radius:999px;padding:4px 16px;font-weight:900;font-size:14px;white-space:nowrap;
+    max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #mp-bar .mp-pill b{color:#ffe9a8}
+  body.mp-versus .stage-dots{display:none}
+  .fighter.monster.mp-opp{width:min(36vw,185px)}
+  .fighter.monster.mp-opp .sprite{animation:heroIdle 1.9s ease-in-out infinite;transform-origin:50% 92%}
+  .fighter.monster.mp-opp .sprite img{transform:scaleX(-1)}
+  .fighter.monster.mp-opp.pose-windup .sprite img{transform:scaleX(-1.03)}
+  .fighter.monster.mp-opp.pose-swing .sprite img{transform:scaleX(-1.1);transform-origin:85% 100%}
+  .fighter.monster.mp-opp.pose-attack .sprite img{transform:scaleX(-1.12);transform-origin:85% 100%}
+  .fighter.monster.mp-opp.pose-follow .sprite img{transform:scaleX(-1.07);transform-origin:80% 100%}
+  .fighter.monster.mp-opp.pose-hurt .sprite img{transform:scaleX(-1.08)}
+  .fighter.monster.mp-opp.pose-victory .sprite img{transform:scaleX(-1.05)}
+  .lb-card,.mp-card{max-width:480px;text-align:center}
+  .lb-card .lb-msg,.mp-card .mp-status{font-size:14.5px;line-height:1.65;color:#d6e2ff;margin:8px 0 4px}
+  .lb-scroll{max-height:52dvh;overflow:auto;margin-top:10px;border-radius:14px;
+    border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+  .lb-table{width:100%;border-collapse:collapse;font-size:14.5px;color:#fff}
+  .lb-table th{position:sticky;top:0;background:#0a1c48;color:#ffe9a8;font-weight:900;
+    padding:8px 6px;font-size:13px;letter-spacing:.06em}
+  .lb-table td{padding:7px 6px;border-top:1px solid rgba(255,255,255,.14);font-weight:700}
+  .lb-table td:nth-child(3){font-family:"Baloo 2",sans-serif;font-weight:800;font-size:16px;color:#ffe9a8}
+  .lb-table tr.me td{background:rgba(245,185,33,.22)}
+  .lb-table tr:nth-child(1) td:first-child{color:#ffd94d;font-size:17px}
+  .mp-card .field-label{color:#ffe9a8;text-align:left}
+  .mp-card .seg button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4);color:#fff}
+  .mp-card .seg button small{color:#bcd2ff}
+  .mp-card .seg button[aria-pressed="true"]{background:var(--teal);border-color:#7fe3cf;color:#fff}
+  .mp-card .seg button[aria-pressed="true"] small{color:#d9fff4}
+  .seg2{grid-template-columns:1fr 1fr}
+  .mp-room-code{margin-top:14px;padding:14px;border-radius:16px;
+    background:rgba(245,185,33,.16);border:2px dashed var(--gold)}
+  .mp-room-code .lab{font-size:13px;font-weight:900;letter-spacing:.16em;color:#ffe9a8}
+  .mp-room-code .code{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:52px;
+    letter-spacing:.18em;line-height:1.15;color:#fff}
+  .mp-room-code p{margin:2px 0 0;font-size:14px}
+  .mp-join-row{display:flex;gap:8px;margin-top:6px}
+  .mp-join-row input{flex:1;min-width:0;font-size:24px;font-weight:900;letter-spacing:.3em;
+    text-align:center;padding:11px 8px;border-radius:14px;border:2px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.1);color:#fff;font-family:"Baloo 2",sans-serif}
+  .mp-join-row input::placeholder{color:#8fa8d8;letter-spacing:.2em}
+  .mp-join-row .btn{flex:0 0 auto;width:auto;margin-top:0;min-height:54px;padding:12px 26px}
+  .mp-or{display:flex;align-items:center;gap:12px;margin:16px 0 2px;color:#bcd2ff;
+    font-size:13px;font-weight:900;letter-spacing:.2em}
+  .mp-or::before,.mp-or::after{content:"";flex:1;border-top:1.5px solid rgba(255,255,255,.3)}
+  .lb-status{margin-top:14px;font-size:14.5px;font-weight:800;color:var(--teal-dark);line-height:1.6}
+  @media(prefers-color-scheme:dark){.lb-status{color:#7fe3cf}}
 </style>
 </head>
 <body>
@@ -804,6 +881,11 @@
 
         <button class="btn btn-primary" id="btn-start" type="button">開始冒險</button>
         <button class="btn btn-ghost" id="btn-skip" type="button">不輸入編號，直接開始</button>
+        <div class="online-row">
+          <button class="btn btn-lb" id="btn-leaderboard" type="button">排行榜</button>
+          <button class="btn btn-mp" id="btn-mp" type="button">雙人連線</button>
+        </div>
+        <p class="online-note">輸入班別學號完成遊戲，成績會登上全級排行榜；也可以開房邀請同學對戰鬥快，或者合作打怪。</p>
       </div>
     </div>
 
@@ -838,6 +920,8 @@
       <button class="icon-btn" id="btn-sound" type="button" data-sound-toggle aria-pressed="true" aria-label="背景音樂與音效開關" title="背景音樂與音效">♪</button>
       <button class="icon-btn" id="btn-pause" type="button" aria-label="暫停" title="暫停">❚❚</button>
     </div>
+
+    <div id="mp-bar" class="hidden"><span class="mp-pill" id="mp-pill"></span></div>
 
     <div class="play-grid">
       <div class="arena" id="arena" data-stage="0">
@@ -923,9 +1007,11 @@
         <div class="stat"><div class="v" id="stat-combo">0</div><div class="l">最高連擊</div></div>
         <div class="stat"><div class="v" id="stat-time">0:00</div><div class="l">用時</div></div>
       </div>
+      <div class="lb-status" id="lb-status"></div>
       <div id="review-wrap"></div>
       <div class="end-actions">
         <button class="btn btn-primary" id="btn-again" type="button" style="margin-top:0">再玩一次</button>
+        <button class="btn btn-ghost" id="btn-lb-end" type="button">查看排行榜</button>
         <button class="btn btn-ghost" id="btn-home" type="button">返回主頁</button>
       </div>
     </div>
@@ -962,6 +1048,55 @@
     <button class="btn btn-teal" id="hint-modal-ok" type="button">我明白了，繼續答題</button>
   </div>
 </div>
+
+<!-- Leaderboard -->
+<div class="overlay hidden" id="lb-modal">
+  <div class="overlay-card lb-card" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="kicker">全級排行榜</div>
+    <h2 id="lb-title">排行榜</h2>
+    <p class="lb-msg" id="lb-msg">正在載入排行榜……</p>
+    <div class="lb-scroll" id="lb-list"></div>
+    <button class="btn btn-teal" id="btn-lb-refresh" type="button">重新整理</button>
+    <button class="btn btn-ghost" id="btn-lb-close" type="button">關閉</button>
+  </div>
+</div>
+
+<!-- Link play: create / join room -->
+<div class="overlay hidden" id="mp-modal">
+  <div class="overlay-card mp-card" role="dialog" aria-modal="true" aria-labelledby="mp-title">
+    <div class="kicker">雙人連線</div>
+    <h2 id="mp-title">開房或加入房間</h2>
+    <span class="field-label" id="mp-mode-label">玩法（由開房的同學選擇）</span>
+    <div class="seg seg2" role="group" aria-labelledby="mp-mode-label">
+      <button type="button" data-mpmode="versus" aria-pressed="true">對戰鬥快<small>同一組題目，鬥快答對<br>先命中對手 10 次獲勝</small></button>
+      <button type="button" data-mpmode="coop" aria-pressed="false">合作打怪<small>兩人一起答題<br>合力擊敗五隻怪物</small></button>
+    </div>
+    <span class="field-label" id="mp-diff-label">難度（由開房的同學選擇）</span>
+    <div class="seg" role="group" aria-labelledby="mp-diff-label">
+      <button type="button" data-mpdiff="easy" aria-pressed="false">簡單</button>
+      <button type="button" data-mpdiff="normal" aria-pressed="true">普通</button>
+      <button type="button" data-mpdiff="hard" aria-pressed="false">挑戰</button>
+    </div>
+    <button class="btn btn-primary" id="btn-create-room" type="button">開房</button>
+    <div class="mp-room-code hidden" id="mp-room-box">
+      <div class="lab">房號</div>
+      <div class="code" id="mp-room-code">------</div>
+      <p id="mp-wait-text">請將房號告訴同學，等候同學加入……</p>
+      <button class="btn btn-ghost" id="btn-cancel-room" type="button">取消房間</button>
+    </div>
+    <div class="mp-or">或者</div>
+    <span class="field-label" id="mp-join-label">輸入同學的房號加入</span>
+    <div class="mp-join-row">
+      <input id="mp-join-code" type="text" inputmode="numeric" autocomplete="off"
+             maxlength="6" placeholder="123456" aria-labelledby="mp-join-label">
+      <button class="btn btn-teal" id="btn-join-room" type="button">加入</button>
+    </div>
+    <p class="mp-status" id="mp-status" role="alert"></p>
+    <button class="btn btn-ghost" id="btn-mp-close" type="button">關閉</button>
+  </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1258,7 +1393,20 @@
     setPoseClass($("fighter-hero"), pose);
   }
   function setMonsterPose(pose){
-    var key = state.stage + ":" + pose, spr = $("monster-sprite");
+    var spr = $("monster-sprite");
+    if(mp && mp.mode === "versus" && mp.oppJob){
+      /* the opponent's own hero, flipped to face left towards the player;
+         their Rank rises with their hits, exactly like the player's */
+      var orank = Math.min(5, Math.floor((mp.oppHits || 0) / 2));
+      var okey = "mp:" + mp.oppJob + ":" + orank + ":" + pose;
+      if(spr.dataset.poseKey !== okey){
+        spr.innerHTML = heroImg(orank, pose, mp.oppJob);
+        spr.dataset.poseKey = okey;
+      }
+      setPoseClass($("fighter-monster"), pose);
+      return;
+    }
+    var key = state.stage + ":" + pose;
     if(spr.dataset.poseKey !== key){
       spr.innerHTML = monsterImg(state.stage, pose);
       spr.dataset.poseKey = key;
@@ -1346,6 +1494,13 @@
     return '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + s + common + '</svg>';
   }
 
+  /* Division is written as a fraction (numerator over denominator with a
+     horizontal bar), never with the division sign. */
+  function fracHTML(n, d){
+    return '<span class="frac"><span class="frac-n">' + n + '</span>'
+      + '<span class="frac-d">' + d + '</span></span>';
+  }
+
   var STAGES = [
     { name:"綠色史萊姆", place:"青青草原", type:"add", kind:"slime", hp:3, color:"#2e9e5b", proj:"slimeball",
       focus:'<span class="x">x</span> + a = b', intro:"史萊姆在草原上跳來跳去。本關全部是加法方程，兩邊同時減去 a，便可求出 x！" },
@@ -1354,7 +1509,7 @@
     { name:"骷髏戰士", place:"古老城堡", type:"mul", kind:"skeleton", hp:4, color:"#78909c", proj:"bone",
       focus:'a<span class="x">x</span> = b', intro:"骷髏戰士守護城堡大門。本關是乘法方程，兩邊同時除以 a 便可求出答案。" },
     { name:"暗影巫師", place:"魔法高塔", type:"div", kind:"wizard", hp:4, color:"#4a3a73", proj:"magic",
-      focus:'<span class="x">x</span> ÷ a = b', intro:"巫師在高塔上施法。本關是除法方程，兩邊同時乘以 a，便可破解。" },
+      focus:fracHTML('<span class="x">x</span>', "a") + " = b", intro:"巫師在高塔上施法。本關是除法方程，兩邊同時乘以 a，便可破解。" },
     { name:"火焰魔王", place:"魔王大殿", type:"word", kind:"dragon", hp:5, color:"#c0392b", proj:"fire",
       focus:"應用題 · 先列方程，再求 x", intro:"最後一關！魔王將會提出應用題，涵蓋加、減、乘、除四種一步方程。請先理解題意，列出方程，再求出 x，擊敗牠便可通關！" }
   ];
@@ -1368,6 +1523,7 @@
   /* ================= State / sound ================= */
   var state = null;
   var difficulty = "normal";
+  var mp = null;   /* link-play session, see online section at the end */
   var soundOn = true;
   var audioCtx = null;
   var audioUnlocked = false;  /* true only once the context is really running */
@@ -1932,11 +2088,11 @@
       a = rand(2, d.factorMax); x = rand(2, d.xMax); b = a * x;
       text = a + '<span class="x">x</span> = ' + b;
       hint = a + "x 表示 " + a + " × x，兩邊同時除以 " + a + "。";
-      work = '<span class="x">x</span> = ' + b + ' ÷ ' + a + ' = ' + x;
+      work = '<span class="x">x</span> = ' + fracHTML(b, a) + ' = ' + x;
     } else {
       a = rand(2, d.factorMax); b = rand(2, d.xMax); x = a * b;
-      text = '<span class="x">x</span> ÷ ' + a + ' = ' + b;
-      hint = "兩邊同時乘 " + a + "，抵消 ÷" + a + "。";
+      text = fracHTML('<span class="x">x</span>', a) + ' = ' + b;
+      hint = "兩邊同時乘 " + a + "，抵消分母 " + a + "。";
       work = '<span class="x">x</span> = ' + b + ' × ' + a + ' = ' + x;
     }
     return { type:type, a:a, b:b, x:x, text:text, hint:hint, work:work,
@@ -1949,8 +2105,9 @@
      Each template picks its own numbers (scaled by difficulty) and returns
      {x, a, b, story, hint, unit, ans}; the equation, solving steps and the
      contextual answer sentence are assembled in makeWordQuestion.
-     Forms stay within x+a=b / a+x=b / x-a=b / ax=b / x÷a=b, x a positive
-     integer. hint states the quantity relationship in words (no numbers),
+     Forms stay within x+a=b / a+x=b / x-a=b / ax=b / x over a = b (fraction
+     form), x a positive integer. hint states the quantity relationship in
+     words (no numbers),
      so the student still has to form the equation. */
   var XH = '<span class="x">x</span>';
   function rp(ranges){ /* pick a random int from the [min,max] for this difficulty */
@@ -2099,10 +2256,10 @@
     var eq = q.eq || (op === "add" ? XH + " + " + q.a + " = " + q.b
                     : op === "sub" ? XH + " − " + q.a + " = " + q.b
                     : op === "mul" ? q.a + XH + " = " + q.b
-                    : XH + " ÷ " + q.a + " = " + q.b);
+                    : fracHTML(XH, q.a) + " = " + q.b);
     var step = op === "add" ? q.b + " − " + q.a
              : op === "sub" ? q.b + " + " + q.a
-             : op === "mul" ? q.b + " ÷ " + q.a
+             : op === "mul" ? fracHTML(q.b, q.a)
              : q.b + " × " + q.a;
     var story = q.story + "求 " + XH + "。";
     return { type:op, word:true, a:q.a, b:q.b, x:q.x, text:story, equation:eq,
@@ -2121,7 +2278,7 @@
   }
   function peekWordOp(){
     if(!state.wordOps || !state.wordOps.length)
-      state.wordOps = shuffledOps().concat(shuffledOps()[0]);
+      state.wordOps = mpSeeded(function(){ return shuffledOps().concat(shuffledOps()[0]); });
     return state.wordOps[0];
   }
 
@@ -2156,8 +2313,13 @@
   function showStageIntro(idx, healed, rankUpFrom){
     var s = STAGES[idx];
     state.stage = idx;
-    if(s.type === "word") state.wordOps = shuffledOps().concat(shuffledOps()[0]);
-    state.monsterHp = s.hp; state.monsterMaxHp = s.hp;
+    if(s.type === "word") state.wordOps = mpSeeded(function(){ return shuffledOps().concat(shuffledOps()[0]); });
+    /* cooperation: the monster faces two players, so its HP doubles and
+       both players' hits count towards the same HP bar */
+    state.monsterHp = s.hp * (mp && mp.mode === "coop" ? 2 : 1);
+    state.monsterMaxHp = state.monsterHp;
+    if(mp) mp.clearing = false;
+    $("hint-modal").classList.add("hidden");
     state.locked = true;
     setupArena();
     updateHUD();
@@ -2250,8 +2412,12 @@
   function updateHUD(){
     $("hud-score").textContent = state.score;
     var hearts = "";
-    for(var i=0;i<state.maxHearts;i++){
-      hearts += '<span class="' + (i < state.hearts ? "" : "lost") + '">♥</span>';
+    if(state.maxHearts > 6){
+      hearts = '<span>♥ × ' + Math.max(0, state.hearts) + '</span>';
+    } else {
+      for(var i=0;i<state.maxHearts;i++){
+        hearts += '<span class="' + (i < state.hearts ? "" : "lost") + '">♥</span>';
+      }
     }
     $("hud-hearts").innerHTML = hearts;
     $("hud-hearts").setAttribute("aria-label", "生命值 " + state.hearts + " / " + state.maxHearts);
@@ -2271,10 +2437,18 @@
     later(function(){ el.classList.remove(cls); }, 650);
   }
   function nextQuestion(){
+    if(mp) mp.transition = false;
     var s = STAGES[state.stage], q, tries = 0;
     var wordOp = s.type === "word" ? peekWordOp() : null;
-    do { q = wordOp ? makeWordQuestion(wordOp) : makeQuestion(s.type); tries++; }
-    while(q.plain === state.lastPlain && tries < 20);
+    /* versus: both players answer the identical question sequence
+       (same seed, same order, cycling the four operations) */
+    var qType = (mp && mp.mode === "versus")
+      ? ["add","sub","mul","div"][mp.qIndex % 4] : s.type;
+    if(mp && mp.mode === "versus") mp.qIndex++;
+    mpSeeded(function(){
+      do { q = wordOp ? makeWordQuestion(wordOp) : makeQuestion(qType); tries++; }
+      while(q.plain === state.lastPlain && tries < 20);
+    });
     if(wordOp) state.wordOps.shift();
     state.lastPlain = q.plain;
     state.question = q;
@@ -2289,6 +2463,7 @@
     var eq = $("equation");
     eq.innerHTML = q.text;
     eq.classList.toggle("word", !!q.word);
+    eq.classList.toggle("has-frac", q.text.indexOf('class="frac"') >= 0);
     document.querySelector(".question-card").classList.toggle("word-mode", !!q.word);
     $("screen-game").classList.toggle("word-stage", !!q.word);
     $("eq-label").innerHTML = q.word ? "應用題 · 先列方程，再求 <i>x</i>" : "求 <i>x</i> 的值";
@@ -2344,7 +2519,7 @@
   function detailedHint(q){
     var step = q.type === "add" ? q.b + " − " + q.a
              : q.type === "sub" ? q.b + " + " + q.a
-             : q.type === "mul" ? q.b + " ÷ " + q.a
+             : q.type === "mul" ? fracHTML(q.b, q.a)
              : q.b + " × " + q.a;
     if(q.word)
       return q.hint + "列式：" + q.equation + "；再用逆運算，<i>x</i> = " + step + "。";
@@ -2367,6 +2542,7 @@
     var box = $("battle-msg"), el = $("battle-msg-text");
     box.className = "battle-msg" + (cls ? " " + cls : "");
     if(msgTimer) clearInterval(msgTimer);
+    if(html.indexOf('class="frac"') >= 0){ el.innerHTML = html; return; }
     var tmp = document.createElement("div");
     tmp.innerHTML = html;
     var plain = tmp.textContent;
@@ -2382,7 +2558,9 @@
     }, 16);
   }
   function promptMsg(){
-    if(state.question && state.question.word)
+    if(mp && mp.mode === "versus")
+      battleMsg("對手 " + mp.oppCode + " 正在注視你！請先求出 <i>x</i> 的值，輸入答案，再按「攻擊」！先答對便可命中對手！");
+    else if(state.question && state.question.word)
       battleMsg(STAGES[state.stage].name + " 提出應用題！請先理解題意，列出方程，求出 <i>x</i> 的值，輸入答案，再按「攻擊」！");
     else
       battleMsg(STAGES[state.stage].name + " 正在注視你！請先求出 <i>x</i> 的值，輸入答案，再按「攻擊」！");
@@ -3380,14 +3558,16 @@
       var gained = 100 + timeBonus + comboBonus + critBonus;
       state.score += gained;
       state.monsterHp--;
+      if(mp) mpOnCorrect();
       renderAnswer("correct");
       heroAttackFx(gained, { crit:crit, killing:state.monsterHp <= 0 });
       later(function(){
         if(!crit) sfx("correct");
-        showFeedback((crit ? "「" + RANKS[state.rank].skill + "」全力命中！答題速度很快，額外獲得 +" + critBonus + " 分！" : "回答正確！擊中" + STAGES[state.stage].name + "！")
+        showFeedback((crit ? "「" + RANKS[state.rank].skill + "」全力命中！答題速度很快，額外獲得 +" + critBonus + " 分！" : "回答正確！擊中" + (mp && mp.mode === "versus" ? "對手" : STAGES[state.stage].name) + "！")
           + '<span class="work">' + q.work + (comboBonus ? "　連擊獎勵 +" + comboBonus : "") + "</span>", "good");
       }, 1020);
       later(function(){
+        if(mp && mp.transition) return;   /* partner already cleared the stage */
         if(state.monsterHp <= 0) stageCleared();
         else nextQuestion();
       }, q.word ? 3600 : 1620);   /* word problems: time to read 列式 and 求解 */
@@ -3396,13 +3576,19 @@
       state.combo = 0;
       /* Warrior perk: the shield blocks the first wrong answer of each
          question, so no heart is lost that time. */
-      var shielded = state.cls === "warrior" && state.wrongCount === 1;
-      if(!shielded) state.hearts--;
+      var versus = mp && mp.mode === "versus";
+      var shielded = !versus && state.cls === "warrior" && state.wrongCount === 1;
+      /* versus: only the opponent's correct answers cost hearts; a wrong
+         answer costs time while the opponent may pull ahead */
+      if(!versus && !shielded) state.hearts--;
       recordMistake(val);
       renderAnswer("wrong");
       sfx("wrong");
-      monsterAttackFx(shielded);
-      if(state.hearts <= 0){
+      if(versus) battleMsg("回答錯誤！對手可能趁機領先，請看清楚提示再答。", "bad");
+      else monsterAttackFx(shielded);
+      if(state.hearts <= 0 && mp && mp.mode === "coop"){
+        mpRevive();
+      } else if(state.hearts <= 0){
         later(function(){ showFeedback("回答錯誤……" + classInfo().name + "倒下了。", "bad"); }, 980);
         later(function(){
           $("fighter-hero").classList.add("hero-down");
@@ -3413,7 +3599,7 @@
           showFeedback("正確答案是 x = " + q.x + "。請記住這個方法，下一題再努力！"
             + '<span class="work">' + q.work + "</span>", "bad");
         }, 980);
-        later(function(){ nextQuestion(); }, q.word ? 4000 : 2250);
+        later(function(){ if(!(mp && mp.transition)) nextQuestion(); }, q.word ? 4000 : 2250);
       } else {
         /* second-level hint: for word problems, reveal the equation to form.
            Shown as a popup that stays until the player confirms, so there
@@ -3434,11 +3620,14 @@
      then presses the button to retry the same question. The countdown is
      paused while it is open (state.locked, plus the timer guard below). */
   function showWrongHint(q, hintHtml, shielded){
-    $("hint-modal-kicker").textContent = shielded
-      ? "盾牌擋下了反擊，沒有損失生命！" : "怪物發動反擊！";
+    if(mp && mp.transition) return;
+    $("hint-modal-kicker").textContent = (mp && mp.mode === "versus")
+      ? "回答錯誤，對手可能趁機領先！"
+      : shielded ? "盾牌擋下了反擊，沒有損失生命！" : "怪物發動反擊！";
     var qEl = $("hint-modal-q");
     qEl.innerHTML = q.text;
     qEl.classList.toggle("word", !!q.word);
+    qEl.classList.toggle("has-frac", q.text.indexOf('class="frac"') >= 0);
     $("hint-modal-body").innerHTML = hintHtml;
     $("hint-modal").classList.remove("hidden");
     sfx("hint");
@@ -3446,6 +3635,7 @@
   }
   $("hint-modal-ok").addEventListener("click", function(){
     if(!state) return;
+    if(!$("overlay").classList.contains("hidden")) return;
     $("hint-modal").classList.add("hidden");
     sfx("confirm");
     state.answer = "";
@@ -3460,12 +3650,15 @@
     var q = state.question;
     state.locked = true;
     state.combo = 0;
-    state.hearts--;
+    if(!(mp && mp.mode === "versus")) state.hearts--;
     recordMistake(null);
     setKeypadEnabled(false);
     sfx("timeout");
-    monsterAttackFx();
-    if(state.hearts <= 0){
+    if(mp && mp.mode === "versus") battleMsg("時間到了！對手可能趁機領先，下一題要加快！", "bad");
+    else monsterAttackFx();
+    if(state.hearts <= 0 && mp && mp.mode === "coop"){
+      mpRevive();
+    } else if(state.hearts <= 0){
       later(function(){ showFeedback("時間到了！" + classInfo().name + "倒下了。", "bad"); }, 980);
       later(function(){
         $("fighter-hero").classList.add("hero-down");
@@ -3476,11 +3669,26 @@
         showFeedback("時間到了！正確答案是 x = " + q.x + "。"
           + '<span class="work">' + q.work + "</span>", "bad");
       }, 980);
-      later(function(){ nextQuestion(); }, q.word ? 4000 : 2250);
+      later(function(){ if(!(mp && mp.transition)) nextQuestion(); }, q.word ? 4000 : 2250);
     }
   }
 
   function stageCleared(){
+    if(mp && mp.mode === "versus"){
+      /* the "monster" is the opponent: 10 hits wins the duel */
+      $("fighter-monster").classList.add("defeated");
+      flicker($("fighter-monster"));
+      setHeroPose("victory");
+      comboBanner("勝利！");
+      sfx("win");
+      mpFinish(true, "你先命中對手 10 次，獲勝！");
+      return;
+    }
+    if(mp && mp.mode === "coop"){
+      if(mp.clearing) return;
+      mp.clearing = true;
+      mp.transition = true;
+    }
     var s = STAGES[state.stage];
     var mon = $("fighter-monster"), hero = $("fighter-hero");
     var mc = centerOf(mon), hc = centerOf(hero);
@@ -3504,6 +3712,7 @@
     var healed = !finalStage && state.hearts < state.maxHearts;
     if(healed) state.hearts++;
     updateHUD();
+    if(mp && mp.mode === "coop") mpWriteProgress();   /* sync stage bonus */
     comboBanner("擊敗 " + s.name + "！");
     battleMsg("擊敗了" + s.name + "！獲得經驗值 " + exp + "，過關獎勵 +" + stageBonus + " 分！", "good");
     /* victory pose: hero hops with sword raised */
@@ -3601,6 +3810,7 @@
 
   /* ================= Pause & sound ================= */
   $("btn-pause").addEventListener("click", function(){
+    if(mp && mp.started && !mp.finished){ mpLeaveTap(); return; }
     if(!state || state.finished) return;
     state.paused = true;
     pauseBGM(true);
@@ -3626,11 +3836,13 @@
     $("overlay-secondary").onclick = function(){
       $("overlay").classList.add("hidden");
       state.paused = false;
+      cleanupMp();
       startGame(state.player);
     };
     $("overlay-home").onclick = function(){
       $("overlay").classList.add("hidden");
       state.finished = true; state.paused = false; clearTimers();
+      cleanupMp();
       startBGM("title");
       showScreen("start");
     };
@@ -3700,6 +3912,8 @@
   }
   function gameOver(won){
     state.finished = true;
+    $("hint-modal").classList.add("hidden");
+    $("overlay").classList.add("hidden");
     clearTimers();
     if(won) startBGM("victory"); else stopBGM(.8);
     $("arena").classList.remove("low-hp");
@@ -3744,14 +3958,636 @@
           }).join("")
         + '</div>';
     }
+    if(mp){
+      if(mp.mode === "versus"){
+        $("end-title").textContent = won ? "對戰勝利！" : "對戰落敗，再接再厲！";
+        $("end-msg").textContent = (mp.resultMsg || (won
+          ? "你先命中對手 10 次，獲勝！"
+          : "對手先命中你 10 次。請查看以下答錯的題目，記住逆運算的方法，下次鬥快再戰！"))
+          + " 你命中對手 " + mp.myHits + " 次，對手命中你 " + mp.oppHits + " 次。";
+        $("end-player").textContent = "玩家 " + state.player + " · " + classInfo().name
+          + " · 對手 " + mp.oppCode + " · " + DIFFS[difficulty].label + "難度"
+          + " · 房號 " + mp.room;
+        $("end-stars").style.display = won ? "" : "none";
+      } else {
+        $("end-player").textContent = "玩家 " + state.player + " · " + classInfo().name
+          + " · 隊友 " + mp.oppCode + " · " + DIFFS[difficulty].label + "難度"
+          + " · 房號 " + mp.room + (won ? " · 合作通關" : "");
+        if(won) $("end-msg").textContent = "你與隊友 " + mp.oppCode
+          + " 合力擊敗了五隻怪物，數學王國得救了！你合共命中怪物 " + mp.myHits
+          + " 次，隊友命中 " + mp.oppHits + " 次。請拍下這張成績卡，交給老師！";
+      }
+      mpRoomFinished(won);
+    }
     showScreen("end");
     if(!won) sfx("lose");
+    submitLeaderboard(won, stars);
   }
   $("btn-again").addEventListener("click", function(){
     ensureAudio();
+    if(mp){ cleanupMp(); startBGM("title"); showScreen("start"); return; }
     startGame(state ? state.player : "訪客");
   });
-  $("btn-home").addEventListener("click", function(){ startBGM("title"); showScreen("start"); });
+  $("btn-home").addEventListener("click", function(){
+    cleanupMp(); startBGM("title"); showScreen("start");
+  });
+  $("btn-lb-end").addEventListener("click", function(){ openLeaderboard(); });
+
+  /* ================= Online: leaderboard + link play =================
+     Firestore (equation-hero-game). Students are identified only by
+     class + number, as everywhere else in the game.
+     - leaderboard/{code}: one document per student, best score kept.
+     - rooms/{6-digit code}: host creates, guest joins by code.
+       The security rules have no "mode" field, so the mode is encoded
+       in the sign of seed: positive = versus （對戰鬥快）,
+       negative = cooperation （合作打怪）; |seed| seeds the question
+       generator so both players in a room get the same questions.
+     Everything here fails soft: with no network or no Firebase the
+     single-player game is completely unaffected. */
+  var FB_CONFIG = {
+    apiKey: "AIzaSyAqATb5424yZQ8kP8ylNNF23HhSZmjBjlE",
+    authDomain: "equation-hero-game.firebaseapp.com",
+    projectId: "equation-hero-game",
+    storageBucket: "equation-hero-game.firebasestorage.app",
+    messagingSenderId: "536465662929",
+    appId: "1:536465662929:web:78a6c34a86e743ee2f36f0"
+  };
+  var db = null, fbTried = false;
+  function fb(){
+    if(db) return db;
+    if(fbTried) return null;
+    fbTried = true;
+    try{
+      if(typeof firebase === "undefined") return null;
+      if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+      db = firebase.firestore();
+      return db;
+    }catch(e){ return null; }
+  }
+  function serverTs(){ return firebase.firestore.FieldValue.serverTimestamp(); }
+  function diffKey(){ return difficulty === "hard" ? "challenge" : difficulty; }
+  function diffFromKey(k){ return k === "challenge" ? "hard" : (DIFFS[k] ? k : "normal"); }
+  function diffLabel(k){ return {easy:"簡單", normal:"普通", challenge:"挑戰"}[k] || ""; }
+  function validCode(c){ return /^[1-6][A-Z][0-9]{2}$/.test(c || ""); }
+  function esc(t){
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+  /* deterministic question generator: same seed, same questions */
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function mpSeeded(fn){
+    if(mp && mp.rng){
+      var r = Math.random;
+      Math.random = mp.rng;
+      try{ return fn(); } finally { Math.random = r; }
+    }
+    return fn();
+  }
+  function syncDiffUI(){
+    document.querySelectorAll("[data-diff]").forEach(function(b){
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-diff") === difficulty ? "true" : "false");
+    });
+    document.querySelectorAll("[data-mpdiff]").forEach(function(b){
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-mpdiff") === difficulty ? "true" : "false");
+    });
+  }
+
+  /* ---------- leaderboard ---------- */
+  function submitLeaderboard(won, stars){
+    var el = $("lb-status");
+    if(!el || !state) return;
+    if(!validCode(state.player)){
+      el.textContent = "輸入班別學號完成遊戲，成績便會登上全級排行榜。";
+      return;
+    }
+    var d = fb();
+    if(!d){
+      el.textContent = "未能連接排行榜，成績未有上載；成績卡仍然有效，單人遊戲不受影響。";
+      return;
+    }
+    el.textContent = "正在上載成績至排行榜……";
+    var payload = {
+      code: state.player,
+      score: Math.min(100000, state.score),
+      accuracy: state.attempts
+        ? Math.round(state.correctAnswers / state.attempts * 100) : 0,
+      combo: state.bestCombo,
+      time: Math.round(state.elapsed),
+      stars: stars,
+      difficulty: diffKey(),
+      job: state.cls,
+      updatedAt: serverTs()
+    };
+    var ref = d.collection("leaderboard").doc(state.player);
+    ref.get().then(function(snap){
+      if(snap.exists && (snap.data().score || 0) >= payload.score){
+        el.textContent = "排行榜保留你較高的紀錄：" + snap.data().score + " 分。";
+        return null;
+      }
+      return ref.set(payload).then(function(){
+        el.textContent = "成績已上載至全級排行榜！";
+      });
+    }).catch(function(){
+      el.textContent = "排行榜上載失敗，請檢查網絡後再玩一次；成績卡仍然有效。";
+    });
+  }
+  function openLeaderboard(){
+    $("lb-modal").classList.remove("hidden");
+    loadLeaderboard();
+  }
+  function loadLeaderboard(){
+    var list = $("lb-list"), msg = $("lb-msg");
+    list.innerHTML = "";
+    var d = fb();
+    if(!d){
+      msg.textContent = "未能連接排行榜，請檢查網絡後再試。單人模式照常可以玩。";
+      return;
+    }
+    msg.textContent = "正在載入排行榜……";
+    d.collection("leaderboard").orderBy("score", "desc").limit(30).get()
+    .then(function(qs){
+      if(qs.empty){
+        msg.textContent = "排行榜暫時未有紀錄。輸入班別學號完成遊戲，你便是第一名！";
+        return;
+      }
+      msg.textContent = "全級頭 30 名（每位學生保留最高分）";
+      var mine = codeInput.value.trim().toUpperCase();
+      var html = '<table class="lb-table"><thead><tr><th>名次</th><th>編號</th>'
+        + '<th>分數</th><th>答對率</th><th>難度</th><th>職業</th></tr></thead><tbody>';
+      var i = 0;
+      qs.forEach(function(doc){
+        i++;
+        var r = doc.data();
+        html += '<tr' + (r.code === mine ? ' class="me"' : '') + '><td>' + i
+          + '</td><td>' + esc(r.code) + '</td><td>' + esc(r.score)
+          + '</td><td>' + esc(r.accuracy) + '%</td><td>' + diffLabel(r.difficulty)
+          + '</td><td>' + (CLASSES[r.job] ? CLASSES[r.job].name : "") + '</td></tr>';
+      });
+      list.innerHTML = html + "</tbody></table>";
+    }).catch(function(){
+      msg.textContent = "排行榜載入失敗，請檢查網絡後再試。單人模式照常可以玩。";
+    });
+  }
+  $("btn-leaderboard").addEventListener("click", function(){
+    ensureAudio(); sfx("select"); openLeaderboard();
+  });
+  $("btn-lb-refresh").addEventListener("click", loadLeaderboard);
+  $("btn-lb-close").addEventListener("click", function(){
+    $("lb-modal").classList.add("hidden"); sfx("confirm");
+  });
+
+  /* ---------- link play: lobby ---------- */
+  var mpModeSel = "versus";
+  function mpStatus(t){ $("mp-status").textContent = t || ""; }
+  function mpOffline(){
+    mpStatus("未能連接連線服務，請檢查網絡後再試。單人模式照常可以玩。");
+  }
+  function openMp(){
+    syncDiffUI();
+    $("mp-room-box").classList.add("hidden");
+    $("btn-create-room").classList.remove("hidden");
+    mpStatus(fb() ? "" : "未能連接連線服務，請檢查網絡後再試。單人模式照常可以玩。");
+    $("mp-modal").classList.remove("hidden");
+  }
+  function closeMp(){ $("mp-modal").classList.add("hidden"); }
+  $("btn-mp").addEventListener("click", function(){
+    ensureAudio(); sfx("select"); openMp();
+  });
+  $("btn-mp-close").addEventListener("click", function(){
+    if(mp && !mp.started) cancelRoom(true);
+    closeMp(); sfx("confirm");
+  });
+  document.querySelectorAll("[data-mpmode]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      mpModeSel = btn.getAttribute("data-mpmode");
+      document.querySelectorAll("[data-mpmode]").forEach(function(b){
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      sfx("select");
+    });
+  });
+  document.querySelectorAll("[data-mpdiff]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      difficulty = btn.getAttribute("data-mpdiff");
+      syncDiffUI();
+      sfx("select");
+    });
+  });
+  function requireCode(){
+    var code = codeInput.value.trim().toUpperCase();
+    if(!validCode(code)){
+      closeMp();
+      $("code-error").textContent =
+        "雙人連線需要班別學號：請先輸入編號（例如 5A12），再按「雙人連線」。";
+      codeInput.focus();
+      sfx("wrong");
+      return null;
+    }
+    return code;
+  }
+  function newMpSession(role, room, mode, seed, code, oppCode, oppJob){
+    return {
+      role: role, room: room, mode: mode, seed: seed, code: code,
+      oppCode: oppCode || null, oppJob: oppJob || null,
+      started: false, finished: false, clearing: false, transition: false,
+      myHits: 0, oppHits: 0, oppScore: 0, qIndex: 0,
+      rng: null, unsub: null, resultMsg: null, leaveArm: 0, partnerLeft: false
+    };
+  }
+  function createRoom(){
+    var code = requireCode();
+    if(!code) return;
+    var d = fb();
+    if(!d){ mpOffline(); return; }
+    ensureAudio();
+    if(mp && !mp.started) cancelRoom(true);
+    mpStatus("正在開房……");
+    $("btn-create-room").disabled = true;
+    var seedBase = 1 + Math.floor(Math.random() * 2000000000);
+    var seed = mpModeSel === "coop" ? -seedBase : seedBase;
+    var tries = 0;
+    (function attempt(){
+      tries++;
+      var room = String(100000 + Math.floor(Math.random() * 900000));
+      var ref = d.collection("rooms").doc(room);
+      ref.get().then(function(snap){
+        if(snap.exists){
+          if(tries < 6) attempt();
+          else { $("btn-create-room").disabled = false;
+                 mpStatus("開房失敗，請再試一次。"); }
+          return;
+        }
+        return ref.set({
+          hostCode: code, guestCode: null,
+          hostJob: heroClass, guestJob: null,
+          status: "waiting", difficulty: diffKey(), seed: seed,
+          hostScore: 0, guestScore: 0, hostProgress: 0, guestProgress: 0,
+          winner: null,
+          createdAt: serverTs(), updatedAt: serverTs(),
+          /* rules allow at most 2 hours; stay safely inside */
+          expiresAt: firebase.firestore.Timestamp.fromMillis(
+            Date.now() + 110 * 60 * 1000)
+        }).then(function(){
+          $("btn-create-room").disabled = false;
+          mp = newMpSession("host", room, mpModeSel, seed, code);
+          $("mp-room-code").textContent = room;
+          $("mp-wait-text").textContent = "玩法："
+            + (mpModeSel === "versus" ? "對戰鬥快" : "合作打怪")
+            + " · " + DIFFS[difficulty].label
+            + "難度。請將房號告訴同學，等候同學加入……";
+          $("mp-room-box").classList.remove("hidden");
+          $("btn-create-room").classList.add("hidden");
+          mpStatus("");
+          sfx("confirm");
+          listenRoom();
+        });
+      }).catch(function(){
+        $("btn-create-room").disabled = false;
+        mpStatus("開房失敗，請檢查網絡後再試。單人模式照常可以玩。");
+      });
+    })();
+  }
+  $("btn-create-room").addEventListener("click", createRoom);
+  function cancelRoom(silent){
+    if(!mp || mp.started) return;
+    var d = fb(), room = mp.room;
+    cleanupMp();
+    $("mp-room-box").classList.add("hidden");
+    $("btn-create-room").classList.remove("hidden");
+    if(d && room){
+      d.collection("rooms").doc(room).update({
+        status: "finished", updatedAt: serverTs()
+      }).catch(function(){});
+    }
+    if(!silent) mpStatus("房間已取消。");
+  }
+  $("btn-cancel-room").addEventListener("click", function(){
+    cancelRoom(false); sfx("confirm");
+  });
+  function joinRoom(){
+    var code = requireCode();
+    if(!code) return;
+    var room = $("mp-join-code").value.trim();
+    if(!/^[0-9]{6}$/.test(room)){
+      mpStatus("房號是 6 位數字，請檢查後再輸入。");
+      sfx("wrong");
+      return;
+    }
+    var d = fb();
+    if(!d){ mpOffline(); return; }
+    ensureAudio();
+    if(mp && !mp.started) cancelRoom(true);
+    mpStatus("正在加入房間……");
+    $("btn-join-room").disabled = true;
+    var ref = d.collection("rooms").doc(room);
+    var joined = null;
+    d.runTransaction(function(tx){
+      return tx.get(ref).then(function(snap){
+        if(!snap.exists) throw { msg: "找不到這個房號，請檢查數字是否正確。" };
+        var data = snap.data();
+        if(data.expiresAt && data.expiresAt.toMillis() < Date.now())
+          throw { msg: "這個房間已經過期，請同學重新開房。" };
+        if(data.status !== "waiting" || data.guestCode)
+          throw { msg: "這個房間已經開始或已經有人加入，請同學重新開房。" };
+        joined = data;
+        tx.update(ref, {
+          guestCode: code, guestJob: heroClass,
+          status: "playing", updatedAt: serverTs()
+        });
+      });
+    }).then(function(){
+      $("btn-join-room").disabled = false;
+      difficulty = diffFromKey(joined.difficulty);
+      syncDiffUI();
+      mp = newMpSession("guest", room,
+        joined.seed < 0 ? "coop" : "versus", joined.seed, code,
+        joined.hostCode, joined.hostJob);
+      sfx("confirm");
+      listenRoom();
+      startMpGame();
+    }).catch(function(e){
+      $("btn-join-room").disabled = false;
+      mpStatus((e && e.msg) || "加入失敗，請檢查網絡後再試。單人模式照常可以玩。");
+      sfx("wrong");
+    });
+  }
+  $("btn-join-room").addEventListener("click", joinRoom);
+  $("mp-join-code").addEventListener("input", function(){
+    this.value = this.value.replace(/[^0-9]/g, "").slice(0, 6);
+  });
+  $("mp-join-code").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); joinRoom(); }
+  });
+
+  /* ---------- link play: room sync ---------- */
+  function listenRoom(){
+    var d = fb();
+    if(!d || !mp) return;
+    mp.unsub = d.collection("rooms").doc(mp.room).onSnapshot(
+      function(snap){ if(snap.exists) onRoom(snap.data()); },
+      function(){ mpConnWarn(); });
+  }
+  function mpConnWarn(){
+    if(mp && mp.started && !mp.finished)
+      $("mp-pill").innerHTML = "連線不穩，正在重試……";
+  }
+  function onRoom(data){
+    if(!mp) return;
+    var opp = mp.role === "host"
+      ? { code: data.guestCode, job: data.guestJob,
+          score: data.guestScore, prog: data.guestProgress }
+      : { code: data.hostCode, job: data.hostJob,
+          score: data.hostScore, prog: data.hostProgress };
+    if(!mp.started){
+      if(data.status === "playing" && data.guestCode){
+        mp.oppCode = opp.code;
+        mp.oppJob = opp.job;
+        startMpGame();
+      } else if(data.status === "finished"){
+        mpStatus("房間已取消。");
+        cleanupMp();
+        $("mp-room-box").classList.add("hidden");
+        $("btn-create-room").classList.remove("hidden");
+      }
+      return;
+    }
+    mp.oppScore = opp.score || 0;
+    if(typeof opp.prog === "number" && opp.prog !== mp.oppHits){
+      var delta = opp.prog - mp.oppHits;
+      mp.oppHits = opp.prog;
+      onOppProgress(delta);
+    }
+    updateMpBar();
+    if(data.status === "finished" && !mp.finished && state && !state.finished)
+      onRoomFinished(data);
+  }
+  function coopStageBase(stage){
+    var base = 0;
+    for(var i = 0; i < stage; i++) base += STAGES[i].hp * 2;
+    return base;
+  }
+  function onOppProgress(delta){
+    if(!state || state.finished || mp.finished) return;
+    if(mp.mode === "versus"){
+      state.hearts = Math.max(0, 10 - mp.oppHits);
+      updateHUD();
+      if(delta > 0){
+        var hero = $("fighter-hero"), hc = centerOf(hero);
+        flicker(hero);
+        arenaFlash(true);
+        floatTextAt("對手命中！", hc.x, hc.y - hc.h * 0.36, "bad", 30);
+        sfx("wrong");
+        setMonsterPose("attack");
+        later(function(){ if(mp && !mp.finished) setMonsterPose("idle"); }, 650);
+      }
+      if(mp.oppHits >= 10){
+        $("fighter-hero").classList.add("hero-down");
+        mpFinish(false, "對手先命中你 10 次。請查看以下答錯的題目，"
+          + "記住逆運算的方法，下次鬥快再戰！");
+      }
+    } else {
+      /* shared monster HP: both players' hits count */
+      var cum = mp.myHits + mp.oppHits;
+      state.monsterHp = state.monsterMaxHp - (cum - coopStageBase(state.stage));
+      updateHpBars(false);
+      if(delta > 0 && !mp.transition){
+        var mon = $("fighter-monster"), mc = centerOf(mon);
+        floatTextAt("隊友命中！", mc.x, mc.y - mc.h * 0.36, "", 28);
+        if(state.monsterHp > 0){
+          setMonsterPose("hurt");
+          later(function(){
+            if(mp && !mp.transition && state && state.monsterHp > 0)
+              setMonsterPose("idle");
+          }, 600);
+        }
+      }
+      if(state.monsterHp <= 0 && !mp.clearing) stageCleared();
+    }
+  }
+  function onRoomFinished(data){
+    if(mp.mode === "versus"){
+      if(data.winner === mp.role)
+        mpFinish(true, "對手離開了房間，你獲勝！");
+      else if(data.winner)
+        mpFinish(false, "對手先命中你 10 次。請查看以下答錯的題目，"
+          + "記住逆運算的方法，下次鬥快再戰！");
+    } else if(!data.winner && !mp.partnerLeft){
+      mp.partnerLeft = true;
+      battleMsg("隊友離開了房間，你要獨自繼續作戰，加油！", "bad");
+      updateMpBar();
+    }
+  }
+  function updateMpBar(){
+    if(!mp || !mp.started) return;
+    var el = $("mp-pill");
+    if(mp.mode === "versus"){
+      el.innerHTML = "對手 <b>" + esc(mp.oppCode) + "</b> · 命中你 "
+        + mp.oppHits + " / 10 · 你命中對手 <b>" + mp.myHits
+        + " / 10</b> · 對手分數 " + mp.oppScore;
+    } else {
+      el.innerHTML = "隊友 <b>" + esc(mp.oppCode) + "</b> · 隊友命中 "
+        + mp.oppHits + " 次 · 你命中 <b>" + mp.myHits + " 次</b>"
+        + (mp.partnerLeft ? " · 隊友已離開" : "");
+    }
+  }
+  function mpWriteProgress(){
+    var d = fb();
+    if(!d || !mp || !state) return;
+    var u = { updatedAt: serverTs() };
+    u[mp.role + "Score"] = Math.min(100000, state.score);
+    u[mp.role + "Progress"] = mp.myHits;
+    d.collection("rooms").doc(mp.room).update(u).catch(mpConnWarn);
+  }
+  function mpOnCorrect(){
+    if(!mp || !mp.started || mp.finished) return;
+    mp.myHits++;
+    if(mp.mode === "versus"){
+      var nr = Math.min(5, Math.floor(mp.myHits / 2));
+      if(nr !== state.rank){
+        state.rank = nr;
+        updateHeroFigure();
+        var hc = centerOf($("fighter-hero"));
+        floatTextAt("Rank " + RANKS[nr].letter + "！",
+          hc.x, hc.y - hc.h * 0.4, "big", 32);
+        sfx("rankup");
+      }
+    }
+    mpWriteProgress();
+    updateMpBar();
+  }
+  function mpRevive(){
+    /* cooperation: a fallen player revives while the partner fights on */
+    state.locked = true;
+    setKeypadEnabled(false);
+    $("fighter-hero").classList.add("hero-down");
+    later(function(){
+      showFeedback("你倒下了！隊友繼續作戰，你將在 8 秒後復活。", "bad");
+    }, 980);
+    later(function(){
+      if(!state || state.finished || !mp || mp.finished) return;
+      state.hearts = 2;
+      state.combo = 0;
+      $("fighter-hero").classList.remove("hero-down");
+      setHeroPose("idle");
+      updateHUD();
+      sfx("heal");
+      battleMsg("你復活了，回復 2 格生命值，繼續與隊友合作打怪！", "good");
+      if(!mp.transition
+         && $("overlay").classList.contains("hidden")) nextQuestion();
+    }, 8000);
+  }
+  function mpRoomFinished(won){
+    if(!mp || mp.roomClosed) return;
+    mp.roomClosed = true;
+    var d = fb();
+    if(!d) return;
+    var winner = mp.mode === "coop" ? "draw"
+      : (won ? mp.role : (mp.role === "host" ? "guest" : "host"));
+    var u = { status: "finished", winner: winner, updatedAt: serverTs() };
+    if(state){
+      u[mp.role + "Score"] = Math.min(100000, state.score);
+      u[mp.role + "Progress"] = mp.myHits;
+    }
+    d.collection("rooms").doc(mp.room).update(u).catch(function(){});
+  }
+  function mpFinish(won, msg){
+    if(!mp || mp.finished) return;
+    mp.finished = true;
+    mp.resultMsg = msg;
+    if(state){
+      state.locked = true;
+      setKeypadEnabled(false);
+    }
+    mpRoomFinished(won);
+    later(function(){ if(state && !state.finished) gameOver(won); },
+          won ? 900 : 1200);
+  }
+  function mpLeaveTap(){
+    var now = Date.now();
+    if(now - mp.leaveArm < 3000){
+      /* confirmed: versus forfeits, cooperation leaves partner solo */
+      var d = fb(), room = mp.room, mode = mp.mode, role = mp.role;
+      if(d){
+        var u = { status: "finished", updatedAt: serverTs() };
+        if(mode === "versus")
+          u.winner = role === "host" ? "guest" : "host";
+        d.collection("rooms").doc(room).update(u).catch(function(){});
+      }
+      if(state) state.finished = true;
+      clearTimers();
+      cleanupMp();
+      startBGM("title");
+      showScreen("start");
+    } else {
+      mp.leaveArm = now;
+      battleMsg(mp.mode === "versus"
+        ? "再按一次「離開」，便會認輸離開房間。"
+        : "再按一次「離開」，便會離開房間，隊友將要獨自作戰。", "bad");
+    }
+  }
+  function cleanupMp(){
+    if(mp && mp.unsub){ try{ mp.unsub(); }catch(e){} }
+    mp = null;
+    $("mp-bar").classList.add("hidden");
+    $("fighter-monster").classList.remove("mp-opp", "defeated");
+    document.body.classList.remove("mp-versus");
+    var pause = $("btn-pause");
+    pause.textContent = "❚❚";
+    pause.setAttribute("aria-label", "暫停");
+    pause.setAttribute("title", "暫停");
+  }
+
+  /* ---------- link play: start ---------- */
+  function startMpGame(){
+    if(!mp || mp.started) return;
+    mp.started = true;
+    mp.rng = mulberry32(Math.abs(mp.seed));
+    closeMp();
+    preloadClass(mp.oppJob || "warrior");
+    startGame(mp.code);   /* builds state; stage intro overlay replaced below */
+    $("overlay").classList.add("hidden");
+    var pause = $("btn-pause");
+    pause.textContent = "離開";
+    pause.setAttribute("aria-label", "離開房間");
+    pause.setAttribute("title", "離開房間");
+    $("mp-bar").classList.remove("hidden");
+    if(mp.mode === "versus"){
+      document.body.classList.add("mp-versus");
+      state.stage = 2;
+      state.rank = 0;
+      state.hearts = 10;
+      state.maxHearts = 10;
+      state.monsterHp = 10;
+      state.monsterMaxHp = 10;
+      setupArena();
+      $("place-tag").textContent = "對戰鬥快 · 房號 " + mp.room;
+      $("monster-name").textContent =
+        mp.oppCode + " · " + CLASSES[mp.oppJob].name;
+      $("fighter-monster").classList.add("mp-opp");
+      setMonsterPose("idle");
+      updateHeroFigure();
+      updateHUD();
+      startBGM("skeleton");
+      battleMsg("對戰開始！兩人回答同一組題目，先命中對手 10 次便獲勝！");
+    } else {
+      battleMsg("合作開始！你與隊友 " + mp.oppCode
+        + " 一起答題，合力擊敗五隻怪物！怪物的生命值是平時的兩倍。");
+    }
+    updateMpBar();
+    later(function(){
+      if(state && !state.finished && mp && !mp.finished) nextQuestion();
+    }, 1100);
+  }
 })();
 </script>
 </body>
