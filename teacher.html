@@ -133,6 +133,7 @@
   .status.bad{color:var(--red)}
   /* ---------- tabs ---------- */
   .tabs{display:flex;gap:8px;margin-top:18px}
+  .card > .tabs:first-child{margin-top:0}
   .tabs button{
     border:2px solid var(--line);background:var(--card-2);color:var(--ink-soft);
     border-radius:999px;padding:9px 20px;font-size:15.5px;font-weight:900;
@@ -309,19 +310,10 @@
       </div>
 
       <p class="status" id="status" role="status">正在載入紀錄……</p>
-
-      <div class="tabs" role="group" aria-label="紀錄檢視方式" data-i18n-attr="aria-label:tabsAria">
-        <button type="button" id="tab-overview" aria-pressed="true" data-i18n="tabOverview">學生總覽</button>
-        <button type="button" id="tab-sessions" aria-pressed="false" data-i18n="tabSessions">逐次紀錄</button>
-      </div>
-
-      <div id="roster-summary"></div>
-      <div id="view-overview"></div>
-      <div id="view-sessions" class="hidden"></div>
     </section>
 
     <!-- Class progress tracker: compares 5A–5D using the same session
-         records as the roster above (completed single-player games
+         records as the roster below (completed single-player games
          only), plus the synced class sizes for participation rates.
          Always shows all four classes, ignoring the class filter. -->
     <section class="card" id="tracker" aria-label="班別進度追蹤" data-i18n-attr="aria-label:trackerAria">
@@ -341,6 +333,17 @@
         </div>
       </div>
       <div id="tracker-body"></div>
+    </section>
+
+    <section class="card">
+      <div class="tabs" role="group" aria-label="紀錄檢視方式" data-i18n-attr="aria-label:tabsAria">
+        <button type="button" id="tab-overview" aria-pressed="true" data-i18n="tabOverview">學生總覽</button>
+        <button type="button" id="tab-sessions" aria-pressed="false" data-i18n="tabSessions">逐次紀錄</button>
+      </div>
+
+      <div id="roster-summary"></div>
+      <div id="view-overview"></div>
+      <div id="view-sessions" class="hidden"></div>
     </section>
 
     <footer>
@@ -1258,7 +1261,7 @@
       var p = per[c];
       p.playedCount = Object.keys(p.playedAll).length;
       /* Participation counts roster numbers only, matching the
-         full-class roster above; codes outside the set size are
+         full-class roster below; codes outside the set size are
          left out of the rate. */
       p.playedInClass = p.size ? buildRoster(c).playedCount : p.playedCount;
       p.rate = p.size ? p.playedInClass / p.size : null;
@@ -1427,7 +1430,7 @@
                 + sizesMissing.join(", ")
                 + ", so participation cannot be calculated for "
                 + (sizesMissing.length === 1 ? "that class" : "those classes")
-                + "; enter it under Class Sizes above.")
+                + "; enter it in Class Sizes above.")
           : "")
       + (totPlays === 0
           ? " " + L("所選時段內未有遊玩紀錄，圖表只顯示累計參與情況。",
