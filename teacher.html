@@ -20,6 +20,7 @@
     --gold:#f5b921; --red:#c93a30; --green:#2e9e5b;
     --row-alt:rgba(15,118,110,.06);
     --shadow:0 10px 28px rgba(23,53,46,.18);
+    --c5a:#0f766e; --c5b:#e86a2c; --c5c:#2563eb; --c5d:#9333ea;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -30,6 +31,7 @@
       --red:#ff8a7a; --green:#5fd68f;
       --row-alt:rgba(46,196,166,.08);
       --shadow:0 12px 30px rgba(0,0,0,.5);
+      --c5a:#2ec4a6; --c5b:#ff9a5c; --c5c:#6ea8ff; --c5d:#c99aff;
     }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -166,6 +168,51 @@
     td::before{content:attr(data-label);font-size:13px;font-weight:900;color:var(--ink-soft);text-align:left}
     td.num{text-align:right}
   }
+  /* ---------- class progress tracker ---------- */
+  .cls-5A{--cc:var(--c5a)} .cls-5B{--cc:var(--c5b)}
+  .cls-5C{--cc:var(--c5c)} .cls-5D{--cc:var(--c5d)}
+  .tracker-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between}
+  .tracker-head h2{margin:0;font-size:21px;font-weight:900}
+  .tracker-head p{margin:5px 0 0;color:var(--ink-soft);font-weight:700;font-size:14.5px;line-height:1.6}
+  .range-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .range-row .range-label{font-size:13.5px;font-weight:900;color:var(--ink-soft)}
+  .range-seg{display:inline-flex;background:var(--card-2);border:2px solid var(--line);
+    border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap}
+  .range-seg button{border:0;background:transparent;color:var(--ink-soft);font-weight:900;
+    font-size:14px;padding:7px 14px;border-radius:999px;min-height:38px}
+  .range-seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+  .tracker-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .tracker-legend button{
+    display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);
+    background:var(--card-2);color:var(--ink);border-radius:999px;
+    padding:7px 15px;font-size:15px;font-weight:900;
+  }
+  .tracker-legend button[aria-pressed="false"]{opacity:.42}
+  .tracker-legend .dot{width:13px;height:13px;border-radius:50%;background:var(--cc);flex:none}
+  .tracker-callout{
+    margin-top:14px;border:2px solid var(--line);border-radius:16px;
+    background:var(--card-2);padding:13px 16px;font-weight:800;line-height:1.7;font-size:15px;
+  }
+  .tracker-callout .warn{color:var(--red);font-weight:900}
+  .tracker-callout .fine{color:var(--green);font-weight:900}
+  .tracker-chart{margin-top:18px}
+  .tracker-chart h3{margin:0 0 4px;font-size:16.5px;font-weight:900}
+  .tracker-chart p{margin:0;color:var(--ink-soft);font-weight:700;font-size:13.5px;line-height:1.6}
+  .tracker-chart svg{display:block;width:100%;height:auto;margin-top:6px}
+  .tracker-chart .grid{stroke:var(--line);stroke-width:1}
+  .tracker-chart .axis{stroke:var(--ink-soft);stroke-width:1.4;opacity:.55}
+  .tracker-chart text{fill:var(--ink-soft);font-size:12.5px;font-weight:700}
+  .tracker-chart polyline{fill:none;stroke:var(--cc);stroke-width:3;
+    stroke-linejoin:round;stroke-linecap:round}
+  .tracker-chart circle{fill:var(--cc);stroke:var(--card);stroke-width:1.6}
+  .tag.lag{background:rgba(201,58,48,.13);color:var(--red)}
+  .tag.ok{background:rgba(46,158,91,.16);color:var(--green)}
+  .tracker-table tbody tr.tracker-lag td{background:rgba(201,58,48,.07)}
+  .tracker-note{margin:14px 2px 0;color:var(--ink-soft);font-weight:700;
+    font-size:13.5px;line-height:1.8}
+  @media(max-width:760px){
+    .tracker-table tbody tr.tracker-lag{background:rgba(201,58,48,.1)!important}
+  }
   footer{margin-top:20px;color:var(--ink-soft);font-size:13.5px;font-weight:700;line-height:1.8}
   footer a{color:var(--teal-dark);font-weight:900}
 </style>
@@ -273,6 +320,29 @@
       <div id="view-sessions" class="hidden"></div>
     </section>
 
+    <!-- Class progress tracker: compares 5A–5D using the same session
+         records as the roster above (completed single-player games
+         only), plus the synced class sizes for participation rates.
+         Always shows all four classes, ignoring the class filter. -->
+    <section class="card" id="tracker" aria-label="班別進度追蹤" data-i18n-attr="aria-label:trackerAria">
+      <div class="tracker-head">
+        <div>
+          <h2 data-i18n="trackerTitle">班別進度追蹤</h2>
+          <p data-i18n="trackerSub">比較 5A 至 5D 四班的參與人數與平均分走勢，進度落後的班別會自動標示。此部分不受上方班別篩選影響。</p>
+        </div>
+        <div class="range-row">
+          <span class="range-label" id="range-label" data-i18n="rangeLabel">時段</span>
+          <div class="range-seg" role="group" aria-labelledby="range-label">
+            <button type="button" data-range="7" aria-pressed="true" data-i18n="range7">最近 7 日</button>
+            <button type="button" data-range="14" aria-pressed="false" data-i18n="range14">最近 14 日</button>
+            <button type="button" data-range="30" aria-pressed="false" data-i18n="range30">最近 30 日</button>
+            <button type="button" data-range="0" aria-pressed="false" data-i18n="rangeAll">全部</button>
+          </div>
+        </div>
+      </div>
+      <div id="tracker-body"></div>
+    </section>
+
     <footer>
       <p data-i18n="footerNote">紀錄由學生完成一局單人遊戲時自動寫入，中途退出而未完成的一局不會記錄。匯出的檔案為 CSV 格式，可直接以 Excel 開啟，中文不會出現亂碼；匯出內容會跟隨上方的班別與編號篩選。已設定人數的班別，匯出的全班名單會同時包括已玩與未玩的學生；尚未設定人數的班別只會列出已玩的學生。</p>
       <p><a id="back-link" href="./index.html" data-i18n="backLink">返回遊戲主頁</a></p>
@@ -345,6 +415,15 @@
     tabSessions: ["逐次紀錄", "Session Records"],
     footerNote: ["紀錄由學生完成一局單人遊戲時自動寫入，中途退出而未完成的一局不會記錄。匯出的檔案為 CSV 格式，可直接以 Excel 開啟，中文不會出現亂碼；匯出內容會跟隨上方的班別與編號篩選。已設定人數的班別，匯出的全班名單會同時包括已玩與未玩的學生；尚未設定人數的班別只會列出已玩的學生。",
                  "A record is written automatically when a student finishes a single-player game; games quit midway are not recorded. Exports are CSV files that open directly in Excel without garbled text, and they follow the class and code filters above. For classes with a size set, the exported roster includes both played and not-played students; classes without a size set list played students only."],
+    trackerAria: ["班別進度追蹤", "Class progress tracker"],
+    trackerTitle: ["班別進度追蹤", "Class Progress Tracker"],
+    trackerSub: ["比較 5A 至 5D 四班的參與人數與平均分走勢，進度落後的班別會自動標示。此部分不受上方班別篩選影響。",
+                 "Compare participation and average-score trends across Classes 5A to 5D; classes falling behind are flagged automatically. This section ignores the class filter above."],
+    rangeLabel: ["時段", "Period"],
+    range7: ["最近 7 日", "Last 7 days"],
+    range14: ["最近 14 日", "Last 14 days"],
+    range30: ["最近 30 日", "Last 30 days"],
+    rangeAll: ["全部", "All"],
     backLink: ["返回遊戲主頁", "Back to the game"]
   };
   function applyLang(){
@@ -1076,6 +1155,8 @@
       });
       $("view-sessions").innerHTML = h + '</tbody></table>';
     }
+
+    renderTracker();
   }
 
   function showTab(which){
@@ -1101,6 +1182,341 @@
     loadSessions();
     loadClassSizes();
   });
+
+  /* ---------- class progress tracker ----------
+     Compares 5A–5D from the same session records as the roster:
+     distinct students who played each day, the average score per
+     game each day, and lagging flags. Participation uses the synced
+     class sizes; a class without a size set shows its played count
+     only and cannot be flagged for participation. Always covers all
+     four classes, whatever the filter above says. */
+  var trackerRange = 7;          /* days shown; 0 = all records */
+  var trackerHidden = {};        /* class -> true when toggled off */
+  function startOfDay(d){
+    var x = new Date(d);
+    x.setHours(0, 0, 0, 0);
+    return x;
+  }
+  function dayKey(d){
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function trackerDays(){
+    var today = startOfDay(new Date());
+    var start;
+    if(trackerRange > 0){
+      start = new Date(today);
+      start.setDate(start.getDate() - (trackerRange - 1));
+    } else {
+      var earliest = null;
+      sessions.forEach(function(s){
+        if(s.playedAt && (!earliest || s.playedAt < earliest)) earliest = s.playedAt;
+      });
+      start = earliest ? startOfDay(earliest) : today;
+      var cap = new Date(today);          /* keep the chart readable */
+      cap.setDate(cap.getDate() - 89);
+      if(start < cap) start = cap;
+    }
+    var days = [], cur = new Date(start);
+    while(cur <= today){
+      days.push(new Date(cur));
+      cur.setDate(cur.getDate() + 1);
+    }
+    return days;
+  }
+  function trackerData(days){
+    var idx = {};
+    days.forEach(function(d, i){ idx[dayKey(d)] = i; });
+    var per = {};
+    CLASSES.forEach(function(c){
+      per[c] = {
+        cls: c, size: classSize(c), plays: 0, scoreSum: 0, wins: 0,
+        playedAll: {}, recent7: {},
+        daily: days.map(function(){
+          return {students: {}, plays: 0, scoreSum: 0};
+        })
+      };
+    });
+    var cutoff7 = startOfDay(new Date());
+    cutoff7.setDate(cutoff7.getDate() - 6);
+    sessions.forEach(function(s){
+      var p = per[classOf(s.code)];
+      if(!p) return;
+      p.playedAll[s.code] = true;
+      if(s.playedAt && s.playedAt >= cutoff7) p.recent7[s.code] = true;
+      if(!s.playedAt) return;
+      var i = idx[dayKey(s.playedAt)];
+      if(i == null) return;
+      var d = p.daily[i];
+      d.students[s.code] = true;
+      d.plays++;
+      d.scoreSum += s.score;
+      p.plays++;
+      p.scoreSum += s.score;
+      if(s.won) p.wins++;
+    });
+    CLASSES.forEach(function(c){
+      var p = per[c];
+      p.playedCount = Object.keys(p.playedAll).length;
+      /* Participation counts roster numbers only, matching the
+         full-class roster above; codes outside the set size are
+         left out of the rate. */
+      p.playedInClass = p.size ? buildRoster(c).playedCount : p.playedCount;
+      p.rate = p.size ? p.playedInClass / p.size : null;
+      p.recent7Count = Object.keys(p.recent7).length;
+      p.avgScore = p.plays ? p.scoreSum / p.plays : null;
+      p.winRate = p.plays ? p.wins / p.plays : null;
+    });
+    return per;
+  }
+  function niceCeil(v){
+    if(v <= 0) return 1;
+    var pow = Math.pow(10, Math.floor(Math.log(v) / Math.LN10));
+    var n = v / pow;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow;
+  }
+  /* One hand-drawn SVG line chart. metric "students" counts distinct
+     students per day (0 on quiet days); metric "score" is the mean
+     score per game, with a gap on days the class did not play. */
+  function trackerChart(days, per, metric){
+    var W = 720, H = 250, ml = 48, mr = 16, mt = 16, mb = 36;
+    var iw = W - ml - mr, ih = H - mt - mb;
+    var series = CLASSES.filter(function(c){ return !trackerHidden[c]; })
+      .map(function(c){
+        return {cls: c, points: per[c].daily.map(function(d){
+          if(metric === "students") return Object.keys(d.students).length;
+          return d.plays ? d.scoreSum / d.plays : null;
+        })};
+      });
+    var rawMax = 0;
+    series.forEach(function(s){
+      s.points.forEach(function(v){ if(v != null && v > rawMax) rawMax = v; });
+    });
+    var step = metric === "students"
+      ? Math.max(1, Math.ceil(rawMax / 4))
+      : niceCeil(Math.max(rawMax, 1) / 4);
+    var maxV = step * 4;
+    function X(i){
+      return days.length === 1 ? ml + iw / 2
+                               : ml + iw * i / (days.length - 1);
+    }
+    function Y(v){ return mt + ih * (1 - v / maxV); }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="'
+      + esc(metric === "students"
+          ? L("每日玩過人數趨勢圖", "Daily students played trend chart")
+          : L("平均分走勢圖", "Average score trend chart")) + '">';
+    for(var g = 0; g <= 4; g++){
+      var gv = step * g, gy = Y(gv);
+      svg += '<line class="grid" x1="' + ml + '" y1="' + gy + '" x2="'
+        + (W - mr) + '" y2="' + gy + '"/>'
+        + '<text x="' + (ml - 8) + '" y="' + (gy + 4) + '" text-anchor="end">'
+        + Math.round(gv) + '</text>';
+    }
+    svg += '<line class="axis" x1="' + ml + '" y1="' + (mt + ih)
+      + '" x2="' + (W - mr) + '" y2="' + (mt + ih) + '"/>';
+    var labelStep = Math.max(1, Math.ceil(days.length / 8));
+    days.forEach(function(d, i){
+      if(i % labelStep !== 0 && i !== days.length - 1) return;
+      svg += '<text x="' + X(i) + '" y="' + (H - 12) + '" text-anchor="middle">'
+        + (d.getMonth() + 1) + "/" + d.getDate() + '</text>';
+    });
+    series.forEach(function(s){
+      var run = [];
+      function flush(){
+        if(run.length > 1)
+          svg += '<polyline class="cls-' + s.cls + '" points="'
+            + run.join(" ") + '"/>';
+        run = [];
+      }
+      s.points.forEach(function(v, i){
+        if(v == null){ flush(); return; }
+        run.push(X(i).toFixed(1) + "," + Y(v).toFixed(1));
+      });
+      flush();
+      s.points.forEach(function(v, i){
+        if(v == null) return;
+        var d = days[i];
+        var when = LANG === "en"
+          ? (d.getMonth() + 1) + "/" + d.getDate()
+          : (d.getMonth() + 1) + "月" + d.getDate() + "日";
+        var what = metric === "students"
+          ? L(v + " 人玩過", v + (v === 1 ? " student played" : " students played"))
+          : L("平均分 " + Math.round(v), "average score " + Math.round(v));
+        svg += '<circle class="cls-' + s.cls + '" cx="' + X(i).toFixed(1)
+          + '" cy="' + Y(v).toFixed(1) + '" r="3.6"><title>'
+          + esc(className(s.cls) + " · " + when + " · " + what)
+          + '</title></circle>';
+      });
+    });
+    return svg + '</svg>';
+  }
+  function renderTracker(){
+    var box = $("tracker-body");
+    if(!box) return;
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-range]"), function(btn){
+        btn.setAttribute("aria-pressed",
+          Number(btn.getAttribute("data-range")) === trackerRange
+            ? "true" : "false");
+      });
+    var days = trackerDays();
+    var per = trackerData(days);
+
+    /* Lagging flags: participation at least 10 percentage points
+       below the four-class average, average score (3+ games) more
+       than a tenth below the overall average, or nobody played in
+       the last 7 days while another class did. */
+    var rates = CLASSES.filter(function(c){ return per[c].rate != null; })
+      .map(function(c){ return per[c].rate; });
+    var avgRate = rates.length
+      ? rates.reduce(function(a, b){ return a + b; }, 0) / rates.length : null;
+    var totPlays = 0, totScore = 0;
+    CLASSES.forEach(function(c){
+      totPlays += per[c].plays;
+      totScore += per[c].scoreSum;
+    });
+    var overallAvg = totPlays ? totScore / totPlays : null;
+    var anyRecent = CLASSES.some(function(c){ return per[c].recent7Count > 0; });
+    CLASSES.forEach(function(c){
+      var p = per[c], flags = [];
+      if(p.playedCount === 0 && sessions.length)
+        flags.push(L("尚未有學生玩過", "No student has played yet"));
+      if(p.rate != null && rates.length >= 2 && p.rate <= avgRate - 0.10)
+        flags.push(L("參與率落後", "Participation lagging"));
+      if(p.avgScore != null && p.plays >= 3 && overallAvg > 0
+         && p.avgScore < overallAvg * 0.9)
+        flags.push(L("平均分落後", "Average score lagging"));
+      if(anyRecent && p.recent7Count === 0 && p.playedCount > 0)
+        flags.push(L("近 7 日無人玩", "No plays in the last 7 days"));
+      p.flags = flags;
+    });
+    var lagging = CLASSES.filter(function(c){ return per[c].flags.length; });
+    var sizesMissing = CLASSES.filter(function(c){ return !per[c].size; });
+
+    var html = '<div class="tracker-legend" role="group" aria-label="'
+      + L("顯示或隱藏班別", "Show or hide a class") + '">'
+      + CLASSES.map(function(c){
+          return '<button type="button" class="cls-' + c + '" data-tclass="' + c
+            + '" aria-pressed="' + (trackerHidden[c] ? "false" : "true") + '">'
+            + '<span class="dot"></span>' + esc(className(c)) + '</button>';
+        }).join("")
+      + '</div>';
+
+    if(!sessions.length){
+      html += '<div class="empty">'
+        + L("暫時未有遊玩紀錄，未能顯示班別進度。學生完成一局單人遊戲後，趨勢圖便會出現在這裏。",
+            "No play records yet, so class progress cannot be shown. Trend charts will appear here once students finish a single-player game.")
+        + '</div>';
+      box.innerHTML = html;
+      bindTrackerLegend();
+      return;
+    }
+
+    html += '<div class="tracker-callout">'
+      + (lagging.length
+          ? '<span class="warn">' + L("需要留意：", "Needs attention: ") + '</span>'
+            + lagging.map(function(c){
+                return esc(className(c)) + L("（", " (")
+                  + per[c].flags.map(esc).join(L("、", ", ")) + L("）", ")");
+              }).join(L("；", "; ")) + L("。", ".")
+          : '<span class="fine">' + L("四班進度接近，", "The four classes are progressing similarly; ")
+            + '</span>' + L("未有明顯落後的班別。", "no class is clearly lagging."))
+      + (sizesMissing.length
+          ? " " + L(sizesMissing.map(function(c){ return c; }).join("、")
+                + " 班尚未設定人數，未能計算參與率，請在上方「每班人數」輸入。",
+              "Class size is not set for "
+                + sizesMissing.join(", ")
+                + ", so participation cannot be calculated for "
+                + (sizesMissing.length === 1 ? "that class" : "those classes")
+                + "; enter it under Class Sizes above.")
+          : "")
+      + (totPlays === 0
+          ? " " + L("所選時段內未有遊玩紀錄，圖表只顯示累計參與情況。",
+              "There are no play records in the selected period; the charts show cumulative participation only.")
+          : "")
+      + '</div>';
+
+    html += '<div class="tracker-chart"><h3>'
+      + L("每日玩過人數", "Students Played Each Day") + '</h3><p>'
+      + L("同一學生同一日玩多次只計一人；點按上方班別可顯示或隱藏該班線條。",
+          "A student who plays several times in one day counts once; tap a class above to show or hide its line.")
+      + '</p>' + trackerChart(days, per, "students") + '</div>';
+
+    html += '<div class="tracker-chart"><h3>'
+      + L("平均分走勢", "Average Score Trend") + '</h3><p>'
+      + L("每班當日每局的平均分；該班當日無人遊玩時不連線。",
+          "Each class's mean score per game that day; the line breaks on days the class did not play.")
+      + '</p>' + trackerChart(days, per, "score") + '</div>';
+
+    var cols = LANG === "en"
+      ? ["Class", "Played (cumulative)", "Participation", "Games (period)",
+         "Average Score", "Clear Rate", "Played in Last 7 Days", "Flag"]
+      : ["班別", "已玩（累計）", "參與率", "局數（所選時段）",
+         "平均分", "通關率", "近 7 日玩過", "標示"];
+    html += '<table class="tracker-table"><thead><tr>'
+      + cols.map(function(t, i){
+          return '<th' + (i >= 1 && i <= 6 ? ' class="num"' : '') + '>'
+            + esc(t) + '</th>';
+        }).join("")
+      + '</tr></thead><tbody>'
+      + CLASSES.map(function(c){
+          var p = per[c];
+          function cell(i, v){
+            return '<td' + (i >= 1 && i <= 6 ? ' class="num"' : '')
+              + ' data-label="' + esc(cols[i]) + '">' + v + '</td>';
+          }
+          return '<tr' + (p.flags.length ? ' class="tracker-lag"' : '') + '>'
+            + cell(0, '<strong>' + esc(className(c)) + '</strong>')
+            + cell(1, p.size ? p.playedInClass + " / " + p.size
+                             : L(p.playedCount + " 人", p.playedCount + " students"))
+            + cell(2, p.rate != null ? Math.round(p.rate * 100) + "%" : "—")
+            + cell(3, p.plays)
+            + cell(4, p.avgScore != null ? Math.round(p.avgScore) : "—")
+            + cell(5, p.winRate != null ? Math.round(p.winRate * 100) + "%" : "—")
+            + cell(6, L(p.recent7Count + " 人",
+                        p.recent7Count + (p.recent7Count === 1 ? " student" : " students")))
+            + cell(7, p.flags.length
+                ? p.flags.map(function(f){
+                    return '<span class="tag lag">' + esc(f) + '</span>';
+                  }).join(" ")
+                : '<span class="tag ok">' + L("進度正常", "On track") + '</span>')
+            + '</tr>';
+        }).join("")
+      + '</tbody></table>';
+
+    html += '<p class="tracker-note">'
+      + L("參與率以累計已玩人數除以設定人數計算；局數、平均分與通關率跟隨所選時段。"
+            + "落後標示的準則：參與率低於四班平均 10 個百分點或以上；平均分（至少 3 局）"
+            + "低於四班平均一成或以上；或近 7 日無人遊玩而其他班有人遊玩。"
+            + "只計已完成的單人遊戲紀錄，選擇關卡練習不計入。",
+          "Participation is cumulative students played divided by the set class size; "
+            + "games, average score and clear rate follow the selected period. "
+            + "A class is flagged when its participation is at least 10 percentage points "
+            + "below the four-class average, its average score (at least 3 games) is more "
+            + "than a tenth below the overall average, or nobody in the class played in "
+            + "the last 7 days while another class did. "
+            + "Only completed single-player games count; stage-select practice is excluded.")
+      + '</p>';
+
+    box.innerHTML = html;
+    bindTrackerLegend();
+  }
+  function bindTrackerLegend(){
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-tclass]"), function(btn){
+        btn.addEventListener("click", function(){
+          var c = btn.getAttribute("data-tclass");
+          trackerHidden[c] = !trackerHidden[c];
+          renderTracker();
+        });
+      });
+  }
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-range]"), function(btn){
+      btn.addEventListener("click", function(){
+        trackerRange = Number(btn.getAttribute("data-range"));
+        if(signedIn && loaded) renderTracker();
+      });
+    });
 
   /* ---------- CSV export (UTF-8 with BOM so Excel shows Chinese) ---------- */
   function csvCell(v){
