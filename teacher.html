@@ -47,8 +47,16 @@
   button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .hidden{display:none!important}
   .wrap{max-width:1080px;margin:0 auto;padding:22px 16px calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
   header h1{margin:0;font-size:clamp(24px,4.5vw,34px);font-weight:900;letter-spacing:.02em}
   header p{margin:6px 0 0;color:var(--ink-soft);font-weight:700;font-size:15px}
+  .lang-row{display:flex;align-items:center;gap:10px;padding-top:4px}
+  .lang-row .lang-label{font-size:13.5px;font-weight:900;color:var(--ink-soft);letter-spacing:.04em}
+  .lang-seg{display:inline-flex;background:var(--card);border:2px solid var(--line);border-radius:999px;
+    padding:3px;gap:3px;box-shadow:0 3px 0 rgba(23,53,46,.12)}
+  .lang-seg button{border:0;background:transparent;color:var(--ink-soft);font-weight:900;font-size:14.5px;
+    padding:7px 16px;border-radius:999px;min-height:38px}
+  .lang-seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
   .card{background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px;margin-top:18px}
   /* ---------- password gate ---------- */
   .gate{max-width:420px;margin:40px auto 0;text-align:center}
@@ -165,8 +173,17 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>老師專頁</h1>
-    <p>解方程打怪遊戲 · 學生遊玩紀錄</p>
+    <div>
+      <h1 data-i18n="pageTitle">老師專頁</h1>
+      <p data-i18n="pageSub">解方程打怪遊戲 · 學生遊玩紀錄</p>
+    </div>
+    <div class="lang-row">
+      <span class="lang-label" id="lang-label">語言 Language</span>
+      <div class="lang-seg" role="group" aria-labelledby="lang-label">
+        <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
   </header>
 
   <!-- Teacher sign-in: the account email is fixed in the script below,
@@ -174,13 +191,13 @@
        Authentication sign-in; Firestore rules allow reading sessions
        only for that account. -->
   <section class="card gate" id="gate">
-    <h2>請輸入老師密碼</h2>
-    <p>輸入密碼後，便可查看每位學生的遊玩次數、分數與總時數，並匯出 Excel 檔案。</p>
+    <h2 data-i18n="gateTitle">請輸入老師密碼</h2>
+    <p data-i18n="gateText">輸入密碼後，便可查看每位學生的遊玩次數、分數與總時數，並匯出 Excel 檔案。</p>
     <form id="gate-form">
       <input id="gate-pw" type="password" inputmode="numeric" autocomplete="current-password"
-             aria-label="老師密碼" placeholder="••••••••">
+             aria-label="老師密碼" placeholder="••••••••" data-i18n-attr="aria-label:gatePwAria">
       <p class="err" id="gate-err" role="alert"></p>
-      <button class="btn" id="gate-btn" type="submit">進入老師專頁</button>
+      <button class="btn" id="gate-btn" type="submit" data-i18n="gateBtn">進入老師專頁</button>
     </form>
   </section>
 
@@ -188,67 +205,67 @@
     <section class="card">
       <div class="toolbar">
         <div class="field">
-          <label for="filter-class">班別</label>
-          <select id="filter-class"><option value="">全部班別</option><option value="5A">5A 班</option><option value="5B">5B 班</option><option value="5C">5C 班</option><option value="5D">5D 班</option></select>
+          <label for="filter-class" data-i18n="filterClass">班別</label>
+          <select id="filter-class"><option value="" data-i18n="allClasses">全部班別</option><option value="5A" data-i18n="class5A">5A 班</option><option value="5B" data-i18n="class5B">5B 班</option><option value="5C" data-i18n="class5C">5C 班</option><option value="5D" data-i18n="class5D">5D 班</option></select>
         </div>
         <div class="field">
-          <label for="filter-code">搜尋編號</label>
-          <input id="filter-code" type="search" placeholder="例如 5A12" autocomplete="off"
+          <label for="filter-code" data-i18n="filterCode">搜尋編號</label>
+          <input id="filter-code" type="search" placeholder="例如 5A12" data-i18n-attr="placeholder:filterCodePh" autocomplete="off"
                  autocapitalize="characters" maxlength="4">
         </div>
         <div class="field">
-          <label for="sort-by">學生總覽排序</label>
+          <label for="sort-by" data-i18n="sortLabel">學生總覽排序</label>
           <select id="sort-by">
-            <option value="code">按編號</option>
-            <option value="score">按最高分（高至低）</option>
-            <option value="count">按遊玩次數（多至少）</option>
-            <option value="time">按總時數（多至少）</option>
-            <option value="last">按最近遊玩（新至舊）</option>
+            <option value="code" data-i18n="sortCode">按編號</option>
+            <option value="score" data-i18n="sortScore">按最高分（高至低）</option>
+            <option value="count" data-i18n="sortCount">按遊玩次數（多至少）</option>
+            <option value="time" data-i18n="sortTime">按總時數（多至少）</option>
+            <option value="last" data-i18n="sortLast">按最近遊玩（新至舊）</option>
           </select>
         </div>
         <div class="spacer"></div>
-        <button class="btn btn-ghost" id="btn-refresh" type="button">重新整理</button>
-        <button class="btn btn-ghost" id="btn-logout" type="button">登出</button>
-        <button class="btn" id="btn-export-overview" type="button">匯出學生總覽（Excel）</button>
-        <button class="btn btn-accent" id="btn-export-sessions" type="button">匯出逐次紀錄（Excel）</button>
+        <button class="btn btn-ghost" id="btn-refresh" type="button" data-i18n="refreshBtn">重新整理</button>
+        <button class="btn btn-ghost" id="btn-logout" type="button" data-i18n="logoutBtn">登出</button>
+        <button class="btn" id="btn-export-overview" type="button" data-i18n="exportOverview">匯出學生總覽（Excel）</button>
+        <button class="btn btn-accent" id="btn-export-sessions" type="button" data-i18n="exportSessions">匯出逐次紀錄（Excel）</button>
       </div>
 
-      <div class="class-filter" role="group" aria-label="按班別篩選">
-        <span class="class-filter-label">只看某一班</span>
-        <button type="button" data-class="" aria-pressed="true">全部班別<span class="cf-count" id="cf-count-all"></span></button>
-        <button type="button" data-class="5A" aria-pressed="false">5A 班<span class="cf-count" id="cf-count-5A"></span></button>
-        <button type="button" data-class="5B" aria-pressed="false">5B 班<span class="cf-count" id="cf-count-5B"></span></button>
-        <button type="button" data-class="5C" aria-pressed="false">5C 班<span class="cf-count" id="cf-count-5C"></span></button>
-        <button type="button" data-class="5D" aria-pressed="false">5D 班<span class="cf-count" id="cf-count-5D"></span></button>
+      <div class="class-filter" role="group" aria-label="按班別篩選" data-i18n-attr="aria-label:classFilterAria">
+        <span class="class-filter-label" data-i18n="classFilterLabel">只看某一班</span>
+        <button type="button" data-class="" aria-pressed="true"><span data-i18n="allClasses">全部班別</span><span class="cf-count" id="cf-count-all"></span></button>
+        <button type="button" data-class="5A" aria-pressed="false"><span data-i18n="class5A">5A 班</span><span class="cf-count" id="cf-count-5A"></span></button>
+        <button type="button" data-class="5B" aria-pressed="false"><span data-i18n="class5B">5B 班</span><span class="cf-count" id="cf-count-5B"></span></button>
+        <button type="button" data-class="5C" aria-pressed="false"><span data-i18n="class5C">5C 班</span><span class="cf-count" id="cf-count-5C"></span></button>
+        <button type="button" data-class="5D" aria-pressed="false"><span data-i18n="class5D">5D 班</span><span class="cf-count" id="cf-count-5D"></span></button>
       </div>
 
-      <section class="class-sizes" aria-label="設定每班人數">
+      <section class="class-sizes" aria-label="設定每班人數" data-i18n-attr="aria-label:classSizesAria">
         <div class="cs-head">
-          <strong>每班人數</strong>
-          <span>各班人數不同，請分別輸入。設定後選擇該班，即可列出全班學號，查看誰已玩、誰未玩。設定儲存於 Firestore，老師登入後在任何裝置都會自動同步載入。</span>
+          <strong data-i18n="classSizesTitle">每班人數</strong>
+          <span data-i18n="classSizesText">各班人數不同，請分別輸入。設定後選擇該班，即可列出全班學號，查看誰已玩、誰未玩。設定儲存於 Firestore，老師登入後在任何裝置都會自動同步載入。</span>
         </div>
         <div class="cs-fields">
-          <label class="cs-field">5A 班<input class="size-input" id="size-5A" data-class="5A" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5A 班人數"><span class="unit">人</span></label>
-          <label class="cs-field">5B 班<input class="size-input" id="size-5B" data-class="5B" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5B 班人數"><span class="unit">人</span></label>
-          <label class="cs-field">5C 班<input class="size-input" id="size-5C" data-class="5C" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5C 班人數"><span class="unit">人</span></label>
-          <label class="cs-field">5D 班<input class="size-input" id="size-5D" data-class="5D" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5D 班人數"><span class="unit">人</span></label>
+          <label class="cs-field"><span data-i18n="class5A">5A 班</span><input class="size-input" id="size-5A" data-class="5A" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5A 班人數" data-i18n-attr="placeholder:sizePh;aria-label:sizeAria5A"><span class="unit" data-i18n="studentsUnit">人</span></label>
+          <label class="cs-field"><span data-i18n="class5B">5B 班</span><input class="size-input" id="size-5B" data-class="5B" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5B 班人數" data-i18n-attr="placeholder:sizePh;aria-label:sizeAria5B"><span class="unit" data-i18n="studentsUnit">人</span></label>
+          <label class="cs-field"><span data-i18n="class5C">5C 班</span><input class="size-input" id="size-5C" data-class="5C" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5C 班人數" data-i18n-attr="placeholder:sizePh;aria-label:sizeAria5C"><span class="unit" data-i18n="studentsUnit">人</span></label>
+          <label class="cs-field"><span data-i18n="class5D">5D 班</span><input class="size-input" id="size-5D" data-class="5D" type="number" inputmode="numeric" min="1" max="99" placeholder="人數" aria-label="5D 班人數" data-i18n-attr="placeholder:sizePh;aria-label:sizeAria5D"><span class="unit" data-i18n="studentsUnit">人</span></label>
         </div>
         <p class="cs-sync" id="cs-sync" role="status"></p>
       </section>
 
       <div class="stats" id="stats">
-        <div class="stat"><div class="v" id="stat-students">—</div><div class="l" id="stat-students-label">學生人數</div></div>
-        <div class="stat hidden" id="stat-notplayed-wrap"><div class="v" id="stat-notplayed">—</div><div class="l" id="stat-notplayed-label">未玩人數</div></div>
-        <div class="stat"><div class="v" id="stat-plays">—</div><div class="l" id="stat-plays-label">遊玩總次數</div></div>
-        <div class="stat"><div class="v" id="stat-time">—</div><div class="l" id="stat-time-label">總遊玩時數</div></div>
-        <div class="stat"><div class="v" id="stat-wins">—</div><div class="l" id="stat-wins-label">通關總次數</div></div>
+        <div class="stat"><div class="v" id="stat-students">—</div><div class="l" id="stat-students-label" data-i18n="statStudents">學生人數</div></div>
+        <div class="stat hidden" id="stat-notplayed-wrap"><div class="v" id="stat-notplayed">—</div><div class="l" id="stat-notplayed-label" data-i18n="statNotPlayed">未玩人數</div></div>
+        <div class="stat"><div class="v" id="stat-plays">—</div><div class="l" id="stat-plays-label" data-i18n="statPlays">遊玩總次數</div></div>
+        <div class="stat"><div class="v" id="stat-time">—</div><div class="l" id="stat-time-label" data-i18n="statTime">總遊玩時數</div></div>
+        <div class="stat"><div class="v" id="stat-wins">—</div><div class="l" id="stat-wins-label" data-i18n="statWins">通關總次數</div></div>
       </div>
 
       <p class="status" id="status" role="status">正在載入紀錄……</p>
 
-      <div class="tabs" role="group" aria-label="紀錄檢視方式">
-        <button type="button" id="tab-overview" aria-pressed="true">學生總覽</button>
-        <button type="button" id="tab-sessions" aria-pressed="false">逐次紀錄</button>
+      <div class="tabs" role="group" aria-label="紀錄檢視方式" data-i18n-attr="aria-label:tabsAria">
+        <button type="button" id="tab-overview" aria-pressed="true" data-i18n="tabOverview">學生總覽</button>
+        <button type="button" id="tab-sessions" aria-pressed="false" data-i18n="tabSessions">逐次紀錄</button>
       </div>
 
       <div id="roster-summary"></div>
@@ -257,8 +274,8 @@
     </section>
 
     <footer>
-      <p>紀錄由學生完成一局單人遊戲時自動寫入，中途退出而未完成的一局不會記錄。匯出的檔案為 CSV 格式，可直接以 Excel 開啟，中文不會出現亂碼；匯出內容會跟隨上方的班別與編號篩選。已設定人數的班別，匯出的全班名單會同時包括已玩與未玩的學生；尚未設定人數的班別只會列出已玩的學生。</p>
-      <p><a id="back-link" href="./index.html">返回遊戲主頁</a></p>
+      <p data-i18n="footerNote">紀錄由學生完成一局單人遊戲時自動寫入，中途退出而未完成的一局不會記錄。匯出的檔案為 CSV 格式，可直接以 Excel 開啟，中文不會出現亂碼；匯出內容會跟隨上方的班別與編號篩選。已設定人數的班別，匯出的全班名單會同時包括已玩與未玩的學生；尚未設定人數的班別只會列出已玩的學生。</p>
+      <p><a id="back-link" href="./index.html" data-i18n="backLink">返回遊戲主頁</a></p>
     </footer>
   </main>
 </div>
@@ -270,6 +287,96 @@
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
+
+  /* ================= Language （中文 / English) =================
+     Same scheme as the game page: static text via the I18N dictionary
+     (data-i18n / data-i18n-attr hooks), dynamic messages via L(zh, en).
+     CSV exports follow the chosen language too. In-memory only, so a
+     fresh load starts in Chinese. */
+  var LANG = "zh";
+  function L(zh, en){ return LANG === "en" ? en : zh; }
+  function className(cls){ return L(cls + " 班", "Class " + cls); }
+  var I18N = {
+    pageTitle: ["老師專頁", "Teacher Page"],
+    pageSub: ["解方程打怪遊戲 · 學生遊玩紀錄",
+              "Equation Monster Adventure · Student Play Records"],
+    gateTitle: ["請輸入老師密碼", "Enter the Teacher Password"],
+    gateText: ["輸入密碼後，便可查看每位學生的遊玩次數、分數與總時數，並匯出 Excel 檔案。",
+               "Enter the password to see each student's play count, scores and total playing time, and to export Excel files."],
+    gatePwAria: ["老師密碼", "Teacher password"],
+    gateBtn: ["進入老師專頁", "Enter Teacher Page"],
+    filterClass: ["班別", "Class"],
+    allClasses: ["全部班別", "All classes"],
+    class5A: ["5A 班", "Class 5A"],
+    class5B: ["5B 班", "Class 5B"],
+    class5C: ["5C 班", "Class 5C"],
+    class5D: ["5D 班", "Class 5D"],
+    filterCode: ["搜尋編號", "Search code"],
+    filterCodePh: ["例如 5A12", "e.g. 5A12"],
+    sortLabel: ["學生總覽排序", "Sort student overview"],
+    sortCode: ["按編號", "By code"],
+    sortScore: ["按最高分（高至低）", "By best score (high to low)"],
+    sortCount: ["按遊玩次數（多至少）", "By play count (most first)"],
+    sortTime: ["按總時數（多至少）", "By total time (most first)"],
+    sortLast: ["按最近遊玩（新至舊）", "By last played (newest first)"],
+    refreshBtn: ["重新整理", "Refresh"],
+    logoutBtn: ["登出", "Log out"],
+    exportOverview: ["匯出學生總覽（Excel）", "Export Student Overview (Excel)"],
+    exportSessions: ["匯出逐次紀錄（Excel）", "Export Session Records (Excel)"],
+    classFilterAria: ["按班別篩選", "Filter by class"],
+    classFilterLabel: ["只看某一班", "Show one class"],
+    classSizesAria: ["設定每班人數", "Set class sizes"],
+    classSizesTitle: ["每班人數", "Class Sizes"],
+    classSizesText: ["各班人數不同，請分別輸入。設定後選擇該班，即可列出全班學號，查看誰已玩、誰未玩。設定儲存於 Firestore，老師登入後在任何裝置都會自動同步載入。",
+                     "Each class has a different headcount, so enter them separately. Once set, choose that class to list every student number and see who has played and who has not. The setting is stored in Firestore and syncs automatically on any device after the teacher signs in."],
+    sizePh: ["人數", "Size"],
+    sizeAria5A: ["5A 班人數", "Class 5A size"],
+    sizeAria5B: ["5B 班人數", "Class 5B size"],
+    sizeAria5C: ["5C 班人數", "Class 5C size"],
+    sizeAria5D: ["5D 班人數", "Class 5D size"],
+    studentsUnit: ["人", "students"],
+    statStudents: ["學生人數", "Students"],
+    statNotPlayed: ["未玩人數", "Not played"],
+    statPlays: ["遊玩總次數", "Total plays"],
+    statTime: ["總遊玩時數", "Total playing time"],
+    statWins: ["通關總次數", "Total clears"],
+    tabsAria: ["紀錄檢視方式", "Record view"],
+    tabOverview: ["學生總覽", "Student Overview"],
+    tabSessions: ["逐次紀錄", "Session Records"],
+    footerNote: ["紀錄由學生完成一局單人遊戲時自動寫入，中途退出而未完成的一局不會記錄。匯出的檔案為 CSV 格式，可直接以 Excel 開啟，中文不會出現亂碼；匯出內容會跟隨上方的班別與編號篩選。已設定人數的班別，匯出的全班名單會同時包括已玩與未玩的學生；尚未設定人數的班別只會列出已玩的學生。",
+                 "A record is written automatically when a student finishes a single-player game; games quit midway are not recorded. Exports are CSV files that open directly in Excel without garbled text, and they follow the class and code filters above. For classes with a size set, the exported roster includes both played and not-played students; classes without a size set list played students only."],
+    backLink: ["返回遊戲主頁", "Back to the game"]
+  };
+  function applyLang(){
+    document.documentElement.lang = LANG === "en" ? "en" : "zh-Hant";
+    document.title = L("老師專頁 · 解方程打怪遊戲學生紀錄",
+                       "Teacher Page · Equation Monster Adventure Student Records");
+    var i = LANG === "en" ? 1 : 0;
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var t = I18N[el.getAttribute("data-i18n")];
+      if(t) el.innerHTML = t[i];
+    });
+    document.querySelectorAll("[data-i18n-attr]").forEach(function(el){
+      el.getAttribute("data-i18n-attr").split(";").forEach(function(pair){
+        var p = pair.split(":"), t = I18N[p[1]];
+        if(t) el.setAttribute(p[0], t[i]);
+      });
+    });
+    document.querySelectorAll("[data-lang]").forEach(function(b){
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-lang") === LANG ? "true" : "false");
+    });
+    buildClassFilter();   /* class dropdown options in the new language */
+    if(signedIn && loaded) render();
+    else updateClassButtons();
+  }
+  document.querySelectorAll("[data-lang]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(LANG === btn.getAttribute("data-lang")) return;
+      LANG = btn.getAttribute("data-lang");
+      applyLang();
+    });
+  });
 
   /* The back link differs when this file is previewed from assets/. */
   if(location.pathname.indexOf("/assets/") !== -1)
@@ -334,12 +441,13 @@
     var err = $("gate-err"), btn = $("gate-btn");
     var a = fbAuth();
     if(!a){
-      err.textContent = "未能連接登入服務，請檢查網絡後再試。";
+      err.textContent = L("未能連接登入服務，請檢查網絡後再試。",
+        "Could not connect to the sign-in service. Please check your connection and try again.");
       return;
     }
     err.textContent = "";
     btn.disabled = true;
-    btn.textContent = "登入中……";
+    btn.textContent = L("登入中……", "Signing in…");
     a.signInWithEmailAndPassword(TEACHER_EMAIL, $("gate-pw").value)
     .then(function(){
       $("gate-pw").value = "";
@@ -348,21 +456,24 @@
       if(code === "auth/wrong-password" || code === "auth/invalid-credential"
          || code === "auth/user-not-found"
          || code === "auth/invalid-login-credentials"){
-        err.textContent = "密碼不正確，請再試一次。";
+        err.textContent = L("密碼不正確，請再試一次。", "Incorrect password. Please try again.");
       } else if(code === "auth/too-many-requests"){
-        err.textContent = "嘗試次數過多，請稍後再試。";
+        err.textContent = L("嘗試次數過多，請稍後再試。", "Too many attempts. Please try again later.");
       } else if(code === "auth/network-request-failed"){
-        err.textContent = "網絡連接失敗，請檢查網絡後再試。";
+        err.textContent = L("網絡連接失敗，請檢查網絡後再試。",
+          "Network connection failed. Please check your connection and try again.");
       } else if(code === "auth/operation-not-allowed"
                 || code === "auth/configuration-not-found"){
-        err.textContent = "登入功能尚未啟用，請先在 Firebase 主控台啟用「電子郵件/密碼」登入。";
+        err.textContent = L("登入功能尚未啟用，請先在 Firebase 主控台啟用「電子郵件/密碼」登入。",
+          "Sign-in is not enabled yet. Please enable Email/Password sign-in in the Firebase console first.");
       } else {
-        err.textContent = "登入失敗，請重新整理頁面再試。";
+        err.textContent = L("登入失敗，請重新整理頁面再試。",
+          "Sign-in failed. Please refresh the page and try again.");
       }
       $("gate-pw").select();
     }).then(function(){
       btn.disabled = false;
-      btn.textContent = "進入老師專頁";
+      btn.textContent = L("進入老師專頁", "Enter Teacher Page");
     });
   });
   $("btn-logout").addEventListener("click", function(){
@@ -419,21 +530,24 @@
   function saveClassSizes(){
     backupClassSizes();
     if(!signedIn) return;
-    setSizesSync("正在同步每班人數至 Firestore……");
+    setSizesSync(L("正在同步每班人數至 Firestore……", "Syncing class sizes to Firestore…"));
     clearTimeout(sizesSaveTimer);
     sizesSaveTimer = setTimeout(function(){
       var d = fb();
       if(!d || !firebase.firestore.FieldValue){
-        setSizesSync("未能同步每班人數，請檢查網絡後再修改一次。此裝置的輸入暫時保留。", true);
+        setSizesSync(L("未能同步每班人數，請檢查網絡後再修改一次。此裝置的輸入暫時保留。",
+          "Could not sync class sizes. Please check your connection and edit once more. The values on this device are kept for now."), true);
         return;
       }
       var data = { updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
       CLASSES.forEach(function(c){ data[c] = classSizes[c] || 0; });
       d.collection("teacherSettings").doc("classSizes").set(data)
       .then(function(){
-        setSizesSync("每班人數已同步至 Firestore，老師在任何裝置登入都會自動載入。");
+        setSizesSync(L("每班人數已同步至 Firestore，老師在任何裝置登入都會自動載入。",
+          "Class sizes synced to Firestore; they load automatically on any device after sign-in."));
       }).catch(function(){
-        setSizesSync("每班人數未能同步至 Firestore。請確認已在 Firebase 發佈最新規則（teacherSettings 只開放予老師帳戶讀寫），然後再修改一次或按「重新整理」。此裝置的輸入暫時保留。", true);
+        setSizesSync(L("每班人數未能同步至 Firestore。請確認已在 Firebase 發佈最新規則（teacherSettings 只開放予老師帳戶讀寫），然後再修改一次或按「重新整理」。此裝置的輸入暫時保留。",
+          "Class sizes could not sync to Firestore. Please make sure the latest rules are published in Firebase (teacherSettings is open only to the teacher account), then edit once more or press Refresh. The values on this device are kept for now."), true);
       });
     }, 600);
   }
@@ -441,12 +555,13 @@
     if(!signedIn) return;
     var d = fb();
     if(!d){
-      setSizesSync("未能連接 Firestore 載入每班人數，請檢查網絡後按「重新整理」。此裝置暫用先前輸入的人數。", true);
+      setSizesSync(L("未能連接 Firestore 載入每班人數，請檢查網絡後按「重新整理」。此裝置暫用先前輸入的人數。",
+        "Could not connect to Firestore to load class sizes. Please check your connection and press Refresh. This device is using the previously entered sizes for now."), true);
       return;
     }
     sizesLoading = true;
     sizesEditedWhileLoading = false;
-    setSizesSync("正在從 Firestore 載入每班人數……");
+    setSizesSync(L("正在從 Firestore 載入每班人數……", "Loading class sizes from Firestore…"));
     d.collection("teacherSettings").doc("classSizes").get()
     .then(function(doc){
       sizesLoading = false;
@@ -459,17 +574,20 @@
           if(n >= 1 && n <= 99) classSizes[c] = n;
         });
         backupClassSizes();
-        setSizesSync("每班人數已從 Firestore 載入，各裝置同步。");
+        setSizesSync(L("每班人數已從 Firestore 載入，各裝置同步。",
+          "Class sizes loaded from Firestore and synced across devices."));
       } else if(Object.keys(classSizes).length){
         /* First sync: migrate sizes previously kept on this device. */
         saveClassSizes();
       } else {
-        setSizesSync("尚未設定每班人數。輸入後會自動同步至 Firestore，各裝置通用。");
+        setSizesSync(L("尚未設定每班人數。輸入後會自動同步至 Firestore，各裝置通用。",
+          "Class sizes are not set yet. Once entered, they sync to Firestore automatically for all devices."));
       }
       refreshAfterSizes();
     }).catch(function(){
       sizesLoading = false;
-      setSizesSync("未能從 Firestore 載入每班人數。請確認已在 Firebase 發佈最新規則（teacherSettings 只開放予老師帳戶讀寫），然後按「重新整理」。此裝置暫用先前輸入的人數。", true);
+      setSizesSync(L("未能從 Firestore 載入每班人數。請確認已在 Firebase 發佈最新規則（teacherSettings 只開放予老師帳戶讀寫），然後按「重新整理」。此裝置暫用先前輸入的人數。",
+        "Class sizes could not be loaded from Firestore. Please make sure the latest rules are published in Firebase (teacherSettings is open only to the teacher account), then press Refresh. This device is using the previously entered sizes for now."), true);
       refreshAfterSizes();
     });
   }
@@ -501,10 +619,11 @@
     if(!signedIn) return;
     var d = fb();
     if(!d){
-      setStatus("未能連接紀錄服務，請檢查網絡後按「重新整理」再試。", true);
+      setStatus(L("未能連接紀錄服務，請檢查網絡後按「重新整理」再試。",
+        "Could not connect to the records service. Please check your connection and press Refresh to try again."), true);
       return;
     }
-    setStatus("正在載入紀錄……");
+    setStatus(L("正在載入紀錄……", "Loading records…"));
     d.collection("sessions").orderBy("playedAt", "desc").limit(LIMIT).get()
     .then(function(qs){
       sessions = [];
@@ -530,7 +649,8 @@
       buildClassFilter();
       render();
     }).catch(function(){
-      setStatus("未能讀取遊玩紀錄。請確認已登入老師帳戶，並已在 Firebase 發佈最新規則（sessions 只開放予老師帳戶讀取），然後按「重新整理」再試。", true);
+      setStatus(L("未能讀取遊玩紀錄。請確認已登入老師帳戶，並已在 Firebase 發佈最新規則（sessions 只開放予老師帳戶讀取），然後按「重新整理」再試。",
+        "Play records could not be read. Please make sure you are signed in as the teacher and the latest rules are published in Firebase (sessions is readable only by the teacher account), then press Refresh to try again."), true);
     });
   }
 
@@ -551,24 +671,31 @@
     if(sec >= 3600){
       var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
       if(m === 60){ h++; m = 0; }
-      return h + " 小時" + (m ? " " + m + " 分鐘" : "");
+      return L(h + " 小時" + (m ? " " + m + " 分鐘" : ""),
+               h + " h" + (m ? " " + m + " min" : ""));
     }
     if(sec >= 60){
       var mm = Math.floor(sec / 60), ss = sec % 60;
-      return mm + " 分鐘" + (ss ? " " + ss + " 秒" : "");
+      return L(mm + " 分鐘" + (ss ? " " + ss + " 秒" : ""),
+               mm + " min" + (ss ? " " + ss + " s" : ""));
     }
-    return sec + " 秒";
+    return L(sec + " 秒", sec + " s");
   }
   function fmtClock(sec){
     sec = Math.round(sec);
     return Math.floor(sec / 60) + ":" + pad(sec % 60);
   }
   function diffLabel(k){
-    return {easy:"簡單", normal:"普通", challenge:"挑戰"}[k] || k || "—";
+    return (LANG === "en"
+      ? {easy:"Easy", normal:"Normal", challenge:"Challenge"}
+      : {easy:"簡單", normal:"普通", challenge:"挑戰"})[k] || k || "—";
   }
   function jobLabel(k, gender){
-    var name = {warrior:"戰士", mage:"魔法師", archer:"弓箭手"}[k] || k || "—";
-    var g = gender === "female" ? "女生" : (gender === "male" ? "男生" : "");
+    var name = (LANG === "en"
+      ? {warrior:"Warrior", mage:"Mage", archer:"Archer"}
+      : {warrior:"戰士", mage:"魔法師", archer:"弓箭手"})[k] || k || "—";
+    var g = gender === "female" ? L("女生", "Girl ")
+          : (gender === "male" ? L("男生", "Boy ") : "");
     return g && name !== "—" ? g + name : name;
   }
   function classOf(code){ return code.slice(0, 2); }
@@ -666,9 +793,10 @@
     var seen = {"5A":true, "5B":true, "5C":true, "5D":true};
     sessions.forEach(function(s){ seen[classOf(s.code)] = true; });
     var classes = Object.keys(seen).sort();
-    sel.innerHTML = '<option value="">全部班別</option>' + classes.map(function(c){
-      return '<option value="' + esc(c) + '">' + esc(c) + ' 班</option>';
-    }).join("");
+    sel.innerHTML = '<option value="">' + L("全部班別", "All classes") + '</option>'
+      + classes.map(function(c){
+        return '<option value="' + esc(c) + '">' + esc(className(c)) + '</option>';
+      }).join("");
     if(classes.indexOf(current) !== -1) sel.value = current;
   }
 
@@ -690,17 +818,20 @@
         if(el){
           if(cls && classSize(cls)){
             var roster = buildRoster(cls);
-            el.textContent = "· 已玩 " + roster.playedCount + "/" + roster.size + " 人";
+            el.textContent = L("· 已玩 " + roster.playedCount + "/" + roster.size + " 人",
+              "· played " + roster.playedCount + "/" + roster.size);
           } else if(!cls && CLASSES.every(function(c){ return classSize(c); })){
             var total = CLASSES.reduce(function(sum, c){ return sum + classSize(c); }, 0);
             var playedAll = CLASSES.reduce(function(sum, c){
               return sum + buildRoster(c).playedCount;
             }, 0);
-            el.textContent = "· 已玩 " + playedAll + "/" + total + " 人";
+            el.textContent = L("· 已玩 " + playedAll + "/" + total + " 人",
+              "· played " + playedAll + "/" + total);
           } else {
             var n = cls ? Object.keys(byClass[cls] || {}).length
                         : Object.keys(all).length;
-            el.textContent = "· " + n + " 人玩過";
+            el.textContent = L("· " + n + " 人玩過",
+              "· " + n + (n === 1 ? " student played" : " students played"));
           }
         }
       });
@@ -750,47 +881,85 @@
 
     /* 只看某一班時，統計標籤寫明該班，名單亦只顯示該班學生。 */
     $("stat-students-label").textContent = roster
-      ? cls + " 班已玩人數（全班 " + roster.size + " 人）"
-      : (cls ? cls + " 班玩過人數" : "學生人數");
-    $("stat-notplayed-label").textContent = cls ? cls + " 班未玩人數" : "未玩人數";
-    $("stat-plays-label").textContent = cls ? cls + " 班總遊玩次數" : "遊玩總次數";
-    $("stat-time-label").textContent = cls ? cls + " 班總遊玩時數" : "總遊玩時數";
-    $("stat-wins-label").textContent = cls ? cls + " 班通關總次數" : "通關總次數";
-    $("tab-overview").textContent = roster ? "全班名單" : "學生總覽";
+      ? L(cls + " 班已玩人數（全班 " + roster.size + " 人）",
+          className(cls) + " played (class of " + roster.size + ")")
+      : (cls ? L(cls + " 班玩過人數", className(cls) + " students played")
+             : L("學生人數", "Students"));
+    $("stat-notplayed-label").textContent = cls
+      ? L(cls + " 班未玩人數", className(cls) + " not played")
+      : L("未玩人數", "Not played");
+    $("stat-plays-label").textContent = cls
+      ? L(cls + " 班總遊玩次數", className(cls) + " total plays")
+      : L("遊玩總次數", "Total plays");
+    $("stat-time-label").textContent = cls
+      ? L(cls + " 班總遊玩時數", className(cls) + " total playing time")
+      : L("總遊玩時數", "Total playing time");
+    $("stat-wins-label").textContent = cls
+      ? L(cls + " 班通關總次數", className(cls) + " total clears")
+      : L("通關總次數", "Total clears");
+    $("tab-overview").textContent = roster
+      ? L("全班名單", "Class Roster") : L("學生總覽", "Student Overview");
     $("btn-export-overview").textContent =
       (roster || (!cls && CLASSES.some(function(c){ return classSize(c); })))
-        ? "匯出全班名單（Excel）" : "匯出學生總覽（Excel）";
+        ? L("匯出全班名單（Excel）", "Export Class Roster (Excel)")
+        : L("匯出學生總覽（Excel）", "Export Student Overview (Excel)");
     updateClassButtons();
 
     if(roster){
-      setStatus("目前顯示：" + cls + " 班全班名單（學號 01 至 " + pad(roster.size)
-        + "），已玩 " + roster.playedCount + " 人，未玩 " + roster.notPlayed.length + " 人。"
-        + (q ? "名單只顯示編號包含「" + q + "」的學生，統計仍以全班計算。" : "")
-        + (roster.extra.length
-            ? "另有 " + roster.extra.length + " 個已玩編號超出設定人數（"
-              + roster.extra.map(function(a){ return a.code; }).join("、")
-              + "），請檢查人數設定或學生輸入的編號。"
-            : "")
-        + (truncated ? "（只載入最近 " + LIMIT + " 條紀錄。）" : ""));
+      setStatus(LANG === "en"
+        ? "Showing: " + className(cls) + " roster (student numbers 01 to " + pad(roster.size)
+          + "), " + roster.playedCount + " played, " + roster.notPlayed.length + " not played."
+          + (q ? " The list only shows codes containing “" + q + "”; statistics still cover the whole class." : "")
+          + (roster.extra.length
+              ? " Another " + roster.extra.length + " played code(s) fall outside the set class size ("
+                + roster.extra.map(function(a){ return a.code; }).join(", ")
+                + "); please check the class size setting or the codes students entered."
+              : "")
+          + (truncated ? " (Only the latest " + LIMIT + " records are loaded.)" : "")
+        : "目前顯示：" + cls + " 班全班名單（學號 01 至 " + pad(roster.size)
+          + "），已玩 " + roster.playedCount + " 人，未玩 " + roster.notPlayed.length + " 人。"
+          + (q ? "名單只顯示編號包含「" + q + "」的學生，統計仍以全班計算。" : "")
+          + (roster.extra.length
+              ? "另有 " + roster.extra.length + " 個已玩編號超出設定人數（"
+                + roster.extra.map(function(a){ return a.code; }).join("、")
+                + "），請檢查人數設定或學生輸入的編號。"
+              : "")
+          + (truncated ? "（只載入最近 " + LIMIT + " 條紀錄。）" : ""));
     } else if(sessions.length === 0){
       setStatus(cls
-        ? cls + " 班暫時未有學生玩過，玩過人數為 0。學生以班別學號完成一局單人遊戲後，紀錄便會出現在這裏。"
-        : "暫時未有遊玩紀錄。學生以班別學號完成一局單人遊戲後，紀錄便會出現在這裏。");
+        ? L(cls + " 班暫時未有學生玩過，玩過人數為 0。學生以班別學號完成一局單人遊戲後，紀錄便會出現在這裏。",
+            "No " + className(cls) + " student has played yet (0 played). Records will appear here once students finish a single-player game with their class and student number.")
+        : L("暫時未有遊玩紀錄。學生以班別學號完成一局單人遊戲後，紀錄便會出現在這裏。",
+            "No play records yet. Records will appear here once students finish a single-player game with their class and student number."));
     } else {
-      var scope = (cls ? cls + " 班" : "全部班別") + (q ? "，編號包含「" + q + "」" : "");
-      setStatus("目前顯示：" + scope + "，共 " + rows.length + " 位學生玩過、"
-        + list.length + " 次遊玩紀錄。"
-        + (truncated ? "（只載入最近 " + LIMIT + " 條紀錄。）" : ""));
+      var scope = LANG === "en"
+        ? (cls ? className(cls) : "All classes") + (q ? ", codes containing “" + q + "”" : "")
+        : (cls ? cls + " 班" : "全部班別") + (q ? "，編號包含「" + q + "」" : "");
+      setStatus(LANG === "en"
+        ? "Showing: " + scope + " — " + rows.length
+          + (rows.length === 1 ? " student has" : " students have") + " played, "
+          + list.length + (list.length === 1 ? " play record." : " play records.")
+          + (truncated ? " (Only the latest " + LIMIT + " records are loaded.)" : "")
+        : "目前顯示：" + scope + "，共 " + rows.length + " 位學生玩過、"
+          + list.length + " 次遊玩紀錄。"
+          + (truncated ? "（只載入最近 " + LIMIT + " 條紀錄。）" : ""));
     }
 
     /* 全班名單摘要：已玩／未玩人數與未玩學號一覽；
        未設定人數時提示先輸入人數。 */
     if(roster){
       $("roster-summary").innerHTML = '<div class="roster-box"><p>'
-        + esc(cls) + " 班全班 " + roster.size + " 人："
-        + '<span class="played-n">已玩 ' + roster.playedCount + " 人</span>，"
-        + '<span class="notplayed-n">未玩 ' + roster.notPlayed.length + " 人</span>。"
-        + (roster.notPlayed.length ? "尚未遊玩的學號如下：" : "全班學生都已遊玩。")
+        + (LANG === "en"
+            ? esc(className(cls)) + " has " + roster.size + " students: "
+              + '<span class="played-n">' + roster.playedCount + " played</span>, "
+              + '<span class="notplayed-n">' + roster.notPlayed.length + " not played</span>. "
+              + (roster.notPlayed.length
+                  ? "Student numbers that have not played yet:"
+                  : "Every student in the class has played.")
+            : esc(cls) + " 班全班 " + roster.size + " 人："
+              + '<span class="played-n">已玩 ' + roster.playedCount + " 人</span>，"
+              + '<span class="notplayed-n">未玩 ' + roster.notPlayed.length + " 人</span>。"
+              + (roster.notPlayed.length ? "尚未遊玩的學號如下：" : "全班學生都已遊玩。"))
         + "</p>"
         + (roster.notPlayed.length
             ? '<div class="unplayed-chips">'
@@ -802,8 +971,11 @@
         + "</div>";
     } else if(cls && CLASSES.indexOf(cls) !== -1){
       $("roster-summary").innerHTML = '<div class="roster-box"><p>'
-        + "尚未設定 " + esc(cls) + " 班人數。請在上方「每班人數」輸入該班人數，"
-        + "便可列出全班學號，查看誰已玩、誰未玩。</p></div>";
+        + L("尚未設定 " + esc(cls) + " 班人數。請在上方「每班人數」輸入該班人數，"
+              + "便可列出全班學號，查看誰已玩、誰未玩。",
+            "The size of " + esc(className(cls)) + " is not set yet. Enter it under Class Sizes above "
+              + "to list every student number and see who has played and who has not.")
+        + "</p></div>";
     } else {
       $("roster-summary").innerHTML = "";
     }
@@ -811,36 +983,48 @@
     /* overview / full-class roster table */
     if(rows.length === 0){
       $("view-overview").innerHTML = '<div class="empty">'
-        + (cls && !q && !roster ? esc(cls) + " 班暫時未有學生玩過。" : "沒有符合篩選條件的學生紀錄。")
+        + (cls && !q && !roster
+            ? L(esc(cls) + " 班暫時未有學生玩過。",
+                "No " + esc(className(cls)) + " student has played yet.")
+            : L("沒有符合篩選條件的學生紀錄。",
+                "No student records match the current filters."))
         + "</div>";
     } else {
       var html = '<table><thead><tr>'
-        + '<th>學生編號</th><th>班別</th>'
-        + (roster ? '<th>狀態</th>' : '')
-        + '<th class="num">遊玩次數</th>'
-        + '<th class="num">通關次數</th><th>最近遊玩</th><th class="num">最高分</th>'
-        + '<th class="num">總時數</th><th class="num">平均準確率</th>'
+        + '<th>' + L("學生編號", "Student Code") + '</th><th>' + L("班別", "Class") + '</th>'
+        + (roster ? '<th>' + L("狀態", "Status") + '</th>' : '')
+        + '<th class="num">' + L("遊玩次數", "Plays") + '</th>'
+        + '<th class="num">' + L("通關次數", "Clears") + '</th><th>' + L("最近遊玩", "Last Played") + '</th>'
+        + '<th class="num">' + L("最高分", "Best Score") + '</th>'
+        + '<th class="num">' + L("總時數", "Total Time") + '</th>'
+        + '<th class="num">' + L("平均準確率", "Avg. Accuracy") + '</th>'
         + '</tr></thead><tbody>';
       rows.forEach(function(a){
         var extraRow = roster && roster.extra.indexOf(a) !== -1;
         html += '<tr' + (a.played ? '' : ' class="notplayed-row"') + '>'
-          + '<td class="code" data-label="學生編號">'
+          + '<td class="code" data-label="' + L("學生編號", "Student Code") + '">'
           + (a.played
-              ? '<button type="button" data-code="' + esc(a.code) + '" title="查看此學生的逐次紀錄">' + esc(a.code) + '</button>'
+              ? '<button type="button" data-code="' + esc(a.code) + '" title="'
+                + L("查看此學生的逐次紀錄", "View this student's session records") + '">'
+                + esc(a.code) + '</button>'
               : esc(a.code))
           + '</td>'
-          + '<td data-label="班別">' + esc(classOf(a.code)) + '</td>'
+          + '<td data-label="' + L("班別", "Class") + '">' + esc(classOf(a.code)) + '</td>'
           + (roster
-              ? '<td data-label="狀態"><span class="tag ' + (a.played ? "played" : "notplayed") + '">'
-                + (a.played ? (extraRow ? "已玩（超出人數）" : "已玩") : "未玩")
+              ? '<td data-label="' + L("狀態", "Status") + '"><span class="tag '
+                + (a.played ? "played" : "notplayed") + '">'
+                + (a.played
+                    ? (extraRow ? L("已玩（超出人數）", "Played (outside class size)")
+                                : L("已玩", "Played"))
+                    : L("未玩", "Not played"))
                 + '</span></td>'
               : '')
-          + '<td class="num" data-label="遊玩次數">' + a.count + '</td>'
-          + '<td class="num" data-label="通關次數">' + (a.played ? a.wins : "—") + '</td>'
-          + '<td data-label="最近遊玩">' + (a.played ? fmtDateTime(a.last) : "—") + '</td>'
-          + '<td class="num" data-label="最高分">' + (a.played ? a.best : "—") + '</td>'
-          + '<td class="num" data-label="總時數">' + (a.played ? fmtDuration(a.totalTime) : "—") + '</td>'
-          + '<td class="num" data-label="平均準確率">' + (a.played ? Math.round(a.avgAcc) + '%' : "—") + '</td>'
+          + '<td class="num" data-label="' + L("遊玩次數", "Plays") + '">' + a.count + '</td>'
+          + '<td class="num" data-label="' + L("通關次數", "Clears") + '">' + (a.played ? a.wins : "—") + '</td>'
+          + '<td data-label="' + L("最近遊玩", "Last Played") + '">' + (a.played ? fmtDateTime(a.last) : "—") + '</td>'
+          + '<td class="num" data-label="' + L("最高分", "Best Score") + '">' + (a.played ? a.best : "—") + '</td>'
+          + '<td class="num" data-label="' + L("總時數", "Total Time") + '">' + (a.played ? fmtDuration(a.totalTime) : "—") + '</td>'
+          + '<td class="num" data-label="' + L("平均準確率", "Avg. Accuracy") + '">' + (a.played ? Math.round(a.avgAcc) + '%' : "—") + '</td>'
           + '</tr>';
       });
       $("view-overview").innerHTML = html + '</tbody></table>';
@@ -858,28 +1042,36 @@
     /* per-session table (newest first) */
     if(list.length === 0){
       $("view-sessions").innerHTML = '<div class="empty">'
-        + (cls && !q ? esc(cls) + " 班暫時未有逐次遊玩紀錄。" : "沒有符合篩選條件的逐次紀錄。")
+        + (cls && !q
+            ? L(esc(cls) + " 班暫時未有逐次遊玩紀錄。",
+                "No session records for " + esc(className(cls)) + " yet.")
+            : L("沒有符合篩選條件的逐次紀錄。",
+                "No session records match the current filters."))
         + "</div>";
     } else {
       var h = '<table><thead><tr>'
-        + '<th>日期時間</th><th>學生編號</th><th>班別</th><th class="num">分數</th>'
-        + '<th class="num">準確率</th><th class="num">最高連擊</th><th class="num">用時</th>'
-        + '<th class="num">星數</th><th>難度</th><th>職業</th><th>結果</th>'
+        + '<th>' + L("日期時間", "Date & Time") + '</th><th>' + L("學生編號", "Student Code") + '</th>'
+        + '<th>' + L("班別", "Class") + '</th><th class="num">' + L("分數", "Score") + '</th>'
+        + '<th class="num">' + L("準確率", "Accuracy") + '</th>'
+        + '<th class="num">' + L("最高連擊", "Best Combo") + '</th>'
+        + '<th class="num">' + L("用時", "Time") + '</th>'
+        + '<th class="num">' + L("星數", "Stars") + '</th><th>' + L("難度", "Difficulty") + '</th>'
+        + '<th>' + L("職業", "Hero Class") + '</th><th>' + L("結果", "Result") + '</th>'
         + '</tr></thead><tbody>';
       list.forEach(function(s){
         h += '<tr>'
-          + '<td data-label="日期時間">' + fmtDateTime(s.playedAt) + '</td>'
-          + '<td class="code" data-label="學生編號">' + esc(s.code) + '</td>'
-          + '<td data-label="班別">' + esc(classOf(s.code)) + '</td>'
-          + '<td class="num" data-label="分數">' + s.score + '</td>'
-          + '<td class="num" data-label="準確率">' + s.accuracy + '%</td>'
-          + '<td class="num" data-label="最高連擊">×' + s.combo + '</td>'
-          + '<td class="num" data-label="用時">' + fmtClock(s.time) + '</td>'
-          + '<td class="num" data-label="星數">' + (s.stars ? "★".repeat(s.stars) : "—") + '</td>'
-          + '<td data-label="難度">' + esc(diffLabel(s.difficulty)) + '</td>'
-          + '<td data-label="職業">' + esc(jobLabel(s.job, s.gender)) + '</td>'
-          + '<td data-label="結果"><span class="tag ' + (s.won ? "win" : "lose") + '">'
-          + (s.won ? "通關" : "未通關") + '</span></td>'
+          + '<td data-label="' + L("日期時間", "Date & Time") + '">' + fmtDateTime(s.playedAt) + '</td>'
+          + '<td class="code" data-label="' + L("學生編號", "Student Code") + '">' + esc(s.code) + '</td>'
+          + '<td data-label="' + L("班別", "Class") + '">' + esc(classOf(s.code)) + '</td>'
+          + '<td class="num" data-label="' + L("分數", "Score") + '">' + s.score + '</td>'
+          + '<td class="num" data-label="' + L("準確率", "Accuracy") + '">' + s.accuracy + '%</td>'
+          + '<td class="num" data-label="' + L("最高連擊", "Best Combo") + '">×' + s.combo + '</td>'
+          + '<td class="num" data-label="' + L("用時", "Time") + '">' + fmtClock(s.time) + '</td>'
+          + '<td class="num" data-label="' + L("星數", "Stars") + '">' + (s.stars ? "★".repeat(s.stars) : "—") + '</td>'
+          + '<td data-label="' + L("難度", "Difficulty") + '">' + esc(diffLabel(s.difficulty)) + '</td>'
+          + '<td data-label="' + L("職業", "Hero Class") + '">' + esc(jobLabel(s.job, s.gender)) + '</td>'
+          + '<td data-label="' + L("結果", "Result") + '"><span class="tag ' + (s.won ? "win" : "lose") + '">'
+          + (s.won ? L("通關", "Cleared") : L("未通關", "Not cleared")) + '</span></td>'
           + '</tr>';
       });
       $("view-sessions").innerHTML = h + '</tbody></table>';
@@ -966,31 +1158,40 @@
       Object.keys(others).sort().forEach(addPlayed);
       rows.sort(function(x, y){ return x.code.localeCompare(y.code); });
     }
-    var out = [["學生編號","班別","狀態","遊玩次數","通關次數","首次遊玩","最近遊玩",
-                "最高分","總時數（分鐘）","總時數（秒）","平均準確率（%）"]];
+    var out = [LANG === "en"
+      ? ["Student Code","Class","Status","Plays","Clears","First Played","Last Played",
+         "Best Score","Total Time (minutes)","Total Time (seconds)","Average Accuracy (%)"]
+      : ["學生編號","班別","狀態","遊玩次數","通關次數","首次遊玩","最近遊玩",
+         "最高分","總時數（分鐘）","總時數（秒）","平均準確率（%）"]];
     rows.forEach(function(a){
       if(a.played){
-        out.push([a.code, classOf(a.code), "已玩", a.count, a.wins,
+        out.push([a.code, classOf(a.code), L("已玩", "Played"), a.count, a.wins,
           fmtDateTime(a.first), fmtDateTime(a.last), a.best,
           (a.totalTime / 60).toFixed(1), a.totalTime, a.avgAcc.toFixed(1)]);
       } else {
-        out.push([a.code, classOf(a.code), "未玩", 0, "", "", "", "", "", 0, ""]);
+        out.push([a.code, classOf(a.code), L("未玩", "Not played"), 0, "", "", "", "", "", 0, ""]);
       }
     });
-    downloadCsv((hasRoster ? "全班名單_" : "學生總覽_") + todayStamp() + ".csv", out);
+    downloadCsv((hasRoster ? L("全班名單_", "class-roster_")
+                           : L("學生總覽_", "student-overview_"))
+                + todayStamp() + ".csv", out);
   });
   $("btn-export-sessions").addEventListener("click", function(){
     var list = filteredSessions().slice().sort(function(x, y){
       return (x.playedAt || 0) - (y.playedAt || 0);   /* oldest first */
     });
-    var out = [["日期時間","學生編號","班別","分數","準確率（%）","最高連擊",
-                "用時（秒）","用時（分鐘）","星數","難度","職業","結果"]];
+    var out = [LANG === "en"
+      ? ["Date & Time","Student Code","Class","Score","Accuracy (%)","Best Combo",
+         "Time (seconds)","Time (minutes)","Stars","Difficulty","Hero Class","Result"]
+      : ["日期時間","學生編號","班別","分數","準確率（%）","最高連擊",
+         "用時（秒）","用時（分鐘）","星數","難度","職業","結果"]];
     list.forEach(function(s){
       out.push([fmtDateTime(s.playedAt), s.code, classOf(s.code), s.score,
         s.accuracy, s.combo, s.time, (s.time / 60).toFixed(1), s.stars,
-        diffLabel(s.difficulty), jobLabel(s.job, s.gender), s.won ? "通關" : "未通關"]);
+        diffLabel(s.difficulty), jobLabel(s.job, s.gender),
+        s.won ? L("通關", "Cleared") : L("未通關", "Not cleared")]);
     });
-    downloadCsv("逐次紀錄_" + todayStamp() + ".csv", out);
+    downloadCsv(L("逐次紀錄_", "session-records_") + todayStamp() + ".csv", out);
   });
 })();
 </script>
