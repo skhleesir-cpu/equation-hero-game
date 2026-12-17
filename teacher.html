@@ -521,6 +521,7 @@
           stars: Number(r.stars) || 0,
           difficulty: String(r.difficulty || ""),
           job: String(r.job || ""),
+          gender: String(r.gender || ""),
           won: r.won === true
         });
       });
@@ -565,8 +566,10 @@
   function diffLabel(k){
     return {easy:"簡單", normal:"普通", challenge:"挑戰"}[k] || k || "—";
   }
-  function jobLabel(k){
-    return {warrior:"戰士", mage:"魔法師", archer:"弓箭手"}[k] || k || "—";
+  function jobLabel(k, gender){
+    var name = {warrior:"戰士", mage:"魔法師", archer:"弓箭手"}[k] || k || "—";
+    var g = gender === "female" ? "女生" : (gender === "male" ? "男生" : "");
+    return g && name !== "—" ? g + name : name;
   }
   function classOf(code){ return code.slice(0, 2); }
   /* 搜尋一位學號時同樣補零：5B1 → 5B01，與遊戲記錄一致。 */
@@ -874,7 +877,7 @@
           + '<td class="num" data-label="用時">' + fmtClock(s.time) + '</td>'
           + '<td class="num" data-label="星數">' + (s.stars ? "★".repeat(s.stars) : "—") + '</td>'
           + '<td data-label="難度">' + esc(diffLabel(s.difficulty)) + '</td>'
-          + '<td data-label="職業">' + esc(jobLabel(s.job)) + '</td>'
+          + '<td data-label="職業">' + esc(jobLabel(s.job, s.gender)) + '</td>'
           + '<td data-label="結果"><span class="tag ' + (s.won ? "win" : "lose") + '">'
           + (s.won ? "通關" : "未通關") + '</span></td>'
           + '</tr>';
@@ -985,7 +988,7 @@
     list.forEach(function(s){
       out.push([fmtDateTime(s.playedAt), s.code, classOf(s.code), s.score,
         s.accuracy, s.combo, s.time, (s.time / 60).toFixed(1), s.stars,
-        diffLabel(s.difficulty), jobLabel(s.job), s.won ? "通關" : "未通關"]);
+        diffLabel(s.difficulty), jobLabel(s.job, s.gender), s.won ? "通關" : "未通關"]);
     });
     downloadCsv("逐次紀錄_" + todayStamp() + ".csv", out);
   });
